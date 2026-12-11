@@ -1,0 +1,2889 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChainPulse — Multi-Chain Wallet Analyzer | Built by GabuP (@gabup77)</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS: DEFAULT = CLEAN BRIGHT WHITE LIGHT MODE
+       ========================================================================= */
+    :root {
+      --bg-page: #f8fafc;
+      --bg-header: rgba(255, 255, 255, 0.92);
+      --bg-card: #ffffff;
+      --bg-card-sub: #f1f5f9;
+      --bg-input: #ffffff;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-sub: #334155;
+      --text-muted: #64748b;
+      --accent-sky: #0284c7;
+      --accent-emerald: #059669;
+      --accent-violet: #7c3aed;
+      --accent-orange: #ea580c;
+      --accent-amber: #d97706;
+      --accent-rose: #e11d48;
+      --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+      --hero-gradient: linear-gradient(135deg, #0284c7 0%, #4f46e5 100%);
+      --ring-track: #e2e8f0;
+      --hm-0: #e2e8f0;
+      --hm-1: #a7f3d0;
+      --hm-2: #34d399;
+      --hm-3: #10b981;
+      --hm-4: #047857;
+    }
+
+    /* =========================================================================
+       DARK MODE PALETTE (#080810 / #0f0f1a)
+       ========================================================================= */
+    [data-theme="dark"] {
+      --bg-page: #080810;
+      --bg-header: rgba(8, 8, 16, 0.92);
+      --bg-card: #0f0f1a;
+      --bg-card-sub: #161626;
+      --bg-input: #0b0b14;
+      --border: #1e1e32;
+      --border-strong: #2d2d4a;
+      --text-main: #f1f5f9;
+      --text-sub: #cbd5e1;
+      --text-muted: #8484a3;
+      --accent-sky: #38bdf8;
+      --accent-emerald: #10b981;
+      --accent-violet: #a78bfa;
+      --accent-orange: #fb923c;
+      --accent-amber: #fbbf24;
+      --accent-rose: #fb7185;
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.35);
+      --hero-gradient: linear-gradient(135deg, #1e1b4b 0%, #0c4a6e 100%);
+      --ring-track: #1e1e32;
+      --hm-0: #161626;
+      --hm-1: #064e3b;
+      --hm-2: #047857;
+      --hm-3: #10b981;
+      --hm-4: #34d399;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .cp-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .cp-card-sub {
+      background-color: var(--bg-card-sub);
+      border: 1px solid var(--border);
+    }
+
+    .cp-input {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+    }
+
+    .cp-input:focus {
+      outline: none;
+      border-color: var(--accent-sky);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .section-heading::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background-color: var(--border);
+    }
+
+    .hm-cell {
+      transition: transform 0.12s ease;
+    }
+
+    .hm-cell:hover {
+      transform: scale(1.35);
+      z-index: 10;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-page);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- ==================== TOP NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-30 backdrop-blur-md border-b border-[var(--border)]" style="background: var(--bg-header);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+
+      <!-- Brand & Developer Credit -->
+      <div class="flex items-center gap-3">
+        <button onclick="switchMode('single')" class="flex items-center gap-2.5 text-left cursor-pointer group">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white shadow-sm">
+            <i data-lucide="activity" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-lg tracking-tight text-[var(--text-main)]">Chain<span style="color: var(--accent-sky);">Pulse</span></span>
+              <span class="hidden sm:inline-block font-mono-code text-[10px] font-semibold px-2 py-0.5 rounded-md cp-card-sub text-[var(--accent-sky)]">8 EVM Chains</span>
+            </div>
+            <div class="text-[11px] text-[var(--text-muted)] -mt-0.5">
+              Built by <a href="https://x.com/gabup77" target="_blank" rel="noopener noreferrer" class="font-semibold hover:underline" style="color: var(--accent-sky);">GabuP (@gabup77)</a>
+            </div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Mode Tabs -->
+      <nav class="hidden md:flex items-center p-1 rounded-xl cp-card-sub">
+        <button id="tabBtnSingle" onclick="switchMode('single')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-sky-600 text-white shadow-sm">
+          Single Search
+        </button>
+        <button id="tabBtnBulk" onclick="switchMode('bulk')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-[var(--text-muted)] hover:text-[var(--text-main)]">
+          Bulk Compare
+        </button>
+        <button id="tabBtnSaved" onclick="switchMode('saved')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-[var(--text-muted)] hover:text-[var(--text-main)] flex items-center gap-1.5">
+          <span>Saved Watchlist</span>
+          <span id="savedCountBadge" class="font-mono-code text-[10px] px-1.5 py-0.2 rounded-full bg-sky-600/15 text-[var(--accent-sky)]">0</span>
+        </button>
+      </nav>
+
+      <!-- Right Controls: Live Price, Settings, Theme Switch -->
+      <div class="flex items-center gap-2">
+        <div class="hidden xl:flex items-center gap-2.5 px-3 py-1.5 rounded-xl cp-card-sub font-mono-code text-[11px] text-[var(--text-muted)]">
+          <span class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full" style="background: var(--accent-emerald);"></span>
+            ETH <strong id="liveEthBadge" class="text-[var(--text-main)]">$--</strong>
+          </span>
+          <span class="opacity-40">|</span>
+          <span>HYPE <strong id="liveHypeBadge" class="text-[var(--text-main)]">$--</strong></span>
+        </div>
+
+        <button onclick="openSettingsModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cp-card hover:border-[var(--accent-sky)] text-[var(--text-sub)] transition cursor-pointer" title="API Key & Scan Settings">
+          <i data-lucide="settings" class="w-4 h-4 text-[var(--text-muted)]"></i>
+          <span class="hidden sm:inline">Settings</span>
+        </button>
+
+        <button onclick="toggleTheme()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cp-card hover:border-[var(--accent-sky)] text-[var(--text-main)] transition cursor-pointer" title="Toggle Light / Dark Theme">
+          <i id="themeIcon" data-lucide="moon" class="w-4 h-4" style="color: var(--accent-violet);"></i>
+          <span id="themeLabel" class="hidden sm:inline">Dark</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Mode Tabs -->
+    <div class="flex md:hidden items-center justify-center gap-1.5 px-4 py-2 border-t border-[var(--border)] bg-[var(--bg-card)]">
+      <button id="mobTabSingle" onclick="switchMode('single')" class="flex-1 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 text-white">Single Search</button>
+      <button id="mobTabBulk" onclick="switchMode('bulk')" class="flex-1 py-1.5 rounded-lg text-xs font-semibold text-[var(--text-muted)]">Bulk Compare</button>
+      <button id="mobTabSaved" onclick="switchMode('saved')" class="flex-1 py-1.5 rounded-lg text-xs font-semibold text-[var(--text-muted)]">Saved (<span id="mobSavedCount">0</span>)</button>
+    </div>
+  </header>
+
+  <!-- ==================== LIVE PROGRESS BAR ==================== -->
+  <div id="progressBanner" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 pt-5">
+    <div class="cp-card rounded-2xl p-4 sm:p-5" style="border-color: var(--accent-sky);">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2.5">
+        <div class="flex items-center gap-3">
+          <div class="w-5 h-5 border-2 border-t-transparent rounded-full animate-spin shrink-0" style="border-color: var(--accent-sky); border-top-color: transparent;"></div>
+          <div>
+            <div id="progressHeadline" class="text-sm font-bold text-[var(--text-main)]">Scanning wallet history...</div>
+            <div id="progressSubline" class="font-mono-code text-xs text-[var(--text-muted)]">Initializing API request...</div>
+          </div>
+        </div>
+        <button onclick="stopAndShowPartial()" class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-mono-code text-xs font-bold text-white transition cursor-pointer shadow-sm" style="background: var(--accent-orange);">
+          <i data-lucide="square" class="w-3.5 h-3.5"></i>
+          <span>Stop & Show Current Data</span>
+        </button>
+      </div>
+      <div class="w-full h-2 rounded-full overflow-hidden" style="background: var(--bg-card-sub);">
+        <div id="progressBarFill" class="h-full rounded-full transition-all duration-300" style="width: 8%; background: linear-gradient(90deg, var(--accent-sky), var(--accent-emerald));"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== STATUS / NOTICE ALERT ==================== -->
+  <div id="noticeBanner" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4">
+    <div class="rounded-xl p-3.5 flex items-start justify-between gap-3 bg-amber-500/10 border border-amber-500/30 text-[var(--text-main)]">
+      <div class="flex items-start gap-2.5 text-xs">
+        <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5" style="color: var(--accent-amber);"></i>
+        <span id="noticeText"></span>
+      </div>
+      <button onclick="document.getElementById('noticeBanner').classList.add('hidden')" class="text-[var(--text-muted)] hover:text-[var(--text-main)] cursor-pointer">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- ===================================================================== -->
+    <!-- MODE 1: SINGLE SEARCH & ANALYTICS DASHBOARD                           -->
+    <!-- ===================================================================== -->
+    <section id="modeSingle" class="space-y-6">
+
+      <!-- Clean LayerHub-Style Search Box -->
+      <div class="cp-card rounded-2xl p-5 sm:p-7">
+        <div class="max-w-4xl mx-auto space-y-4">
+          <div class="text-center space-y-1">
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-main)]">
+              Check Your On-Chain Wallet Activity
+            </h1>
+            <p class="text-xs sm:text-sm text-[var(--text-muted)]">
+              Full lifetime history (10,000+ txns), ERC-20 volume, protocol breakdown & activity score across 8 EVM chains.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-1">
+            <!-- Chain Selector Dropdown (9 Options) -->
+            <div class="md:col-span-4">
+              <label for="singleChainSelect" class="block font-mono-code text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
+                Network / Chain
+              </label>
+              <div class="relative">
+                <select id="singleChainSelect" class="w-full h-12 pl-3.5 pr-9 rounded-xl cp-input text-sm font-semibold appearance-none cursor-pointer">
+                  <option value="all">All 8 Chains (Overall Multi-Chain Score)</option>
+                  <option value="soneium" selected>Soneium</option>
+                  <option value="base">Base</option>
+                  <option value="ink">Ink</option>
+                  <option value="unichain">Unichain</option>
+                  <option value="robinhood">Robinhood Chain</option>
+                  <option value="hyperevm">HyperEVM</option>
+                  <option value="arc">Arc</option>
+                  <option value="tempo">Tempo</option>
+                </select>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-[var(--text-muted)] absolute right-3 top-4 pointer-events-none"></i>
+              </div>
+            </div>
+
+            <!-- Wallet Address / ENS Input -->
+            <div class="md:col-span-6">
+              <label for="singleSearchInput" class="block font-mono-code text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
+                Wallet Address or ENS / Basename
+              </label>
+              <input
+                id="singleSearchInput"
+                type="text"
+                placeholder="Paste wallet address (0x...) or name.eth / .base.eth"
+                onkeydown="if(event.key==='Enter') handleSingleSearch()"
+                class="w-full h-12 px-4 rounded-xl cp-input font-mono-code text-xs sm:text-sm"
+              />
+            </div>
+
+            <!-- Primary Search Button -->
+            <div class="md:col-span-2 flex items-end">
+              <button onclick="handleSingleSearch()" class="w-full h-12 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-[0.99] text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                <i data-lucide="search" class="w-4 h-4"></i>
+                <span>Search</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty State Before First Search -->
+      <div id="singleIdleState" class="cp-card rounded-2xl p-10 sm:p-14 text-center space-y-3">
+        <div class="w-12 h-12 rounded-2xl cp-card-sub flex items-center justify-center mx-auto" style="color: var(--accent-sky);">
+          <i data-lucide="radar" class="w-6 h-6"></i>
+        </div>
+        <h2 class="text-lg font-bold text-[var(--text-main)]">Ready to Scan Any EVM Wallet</h2>
+        <p class="text-xs sm:text-sm text-[var(--text-muted)] max-w-lg mx-auto leading-relaxed">
+          Select a chain (or <strong>All 8 Chains</strong>) above, paste any wallet address or ENS/Basename, and click <strong>Search</strong> to analyze complete lifetime on-chain activity from day one.
+        </p>
+      </div>
+
+      <!-- ==================== HOME SCREEN DASHBOARD RESULTS ==================== -->
+      <div id="singleResultsWrap" class="hidden space-y-6">
+
+        <!-- 1. Wallet Banner & Action Controls -->
+        <div class="cp-card rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="resChainBadge" class="font-mono-code text-xs font-bold px-2.5 py-1 rounded-lg bg-sky-600/15" style="color: var(--accent-sky);">Soneium</span>
+              <span id="resEnsBadge" class="hidden font-mono-code text-xs font-semibold px-2.5 py-1 rounded-lg cp-card-sub text-[var(--text-sub)]"></span>
+              <span id="resCachedBadge" class="font-mono-code text-[11px] text-[var(--text-muted)]">Updated just now</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="resAddressText" class="font-mono-code text-base sm:text-lg font-bold text-[var(--text-main)] break-all">--</span>
+              <button onclick="toggleAddressMask()" class="p-1.5 rounded-lg cp-card-sub text-[var(--text-muted)] hover:text-[var(--text-main)] transition cursor-pointer" title="Reveal / Mask Full Address">
+                <i id="maskEyeIcon" data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+              <button onclick="copyCurrentAddress()" class="p-1.5 rounded-lg cp-card-sub text-[var(--text-muted)] hover:text-[var(--accent-sky)] transition cursor-pointer" title="Copy Address">
+                <i data-lucide="copy" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Action Buttons: Share PNG, Post on X, Export HTML, Export CSV -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="downloadShareCardPNG()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-white shadow-sm transition cursor-pointer" style="background: var(--accent-violet);">
+              <i data-lucide="image" class="w-3.5 h-3.5"></i>
+              <span>Download Share Card (PNG)</span>
+            </button>
+            <button onclick="postOnX()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 transition cursor-pointer">
+              <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+              <span>Post on X</span>
+            </button>
+            <button onclick="exportSingleHTML()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cp-card hover:border-[var(--accent-sky)] text-[var(--text-main)] transition cursor-pointer">
+              <i data-lucide="file-code" class="w-3.5 h-3.5" style="color: var(--accent-sky);"></i>
+              <span>Export HTML</span>
+            </button>
+            <button onclick="exportSingleCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cp-card hover:border-[var(--accent-emerald)] text-[var(--text-main)] transition cursor-pointer">
+              <i data-lucide="download" class="w-3.5 h-3.5" style="color: var(--accent-emerald);"></i>
+              <span>Export CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Hero Score & Benchmark Percentile Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- Card 1: Wallet Activity Score Ring + Overall Multi-Chain Strip -->
+          <div class="lg:col-span-8 cp-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-5">
+            <div class="flex flex-col sm:flex-row items-center gap-6">
+              <!-- SVG Circular Ring -->
+              <div class="relative shrink-0">
+                <svg width="124" height="124" viewBox="0 0 124 124">
+                  <circle cx="62" cy="62" r="50" fill="none" stroke="var(--ring-track)" stroke-width="10" />
+                  <circle id="heroScoreRing" cx="62" cy="62" r="50" fill="none" stroke="var(--accent-emerald)" stroke-width="10"
+                    stroke-dasharray="0 314.2" stroke-linecap="round" transform="rotate(-90 62 62)" class="transition-all duration-500" />
+                  <text id="heroScoreValue" x="62" y="58" text-anchor="middle" fill="var(--text-main)" font-family="Inter,sans-serif" font-weight="800" font-size="28">0</text>
+                  <text id="heroScoreGrade" x="62" y="79" text-anchor="middle" fill="var(--accent-sky)" font-family="JetBrains Mono,monospace" font-weight="700" font-size="12">Grade --</text>
+                </svg>
+              </div>
+
+              <!-- Score Summary & 4-Pillar Progress -->
+              <div class="flex-1 w-full space-y-3">
+                <div>
+                  <div class="font-mono-code text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]" id="heroScoreTitle">
+                    Wallet Activity Score (0–100)
+                  </div>
+                  <div id="heroScoreVerdict" class="text-xl sm:text-2xl font-extrabold text-[var(--text-main)] mt-0.5">--</div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono-code text-[11px]">
+                  <div class="cp-card-sub rounded-xl p-2.5">
+                    <div class="text-[10px] text-[var(--text-muted)]">Consistency</div>
+                    <div id="pillarCons" class="font-bold text-[var(--text-main)] mt-0.5">0 / 30</div>
+                  </div>
+                  <div class="cp-card-sub rounded-xl p-2.5">
+                    <div class="text-[10px] text-[var(--text-muted)]">Diversity</div>
+                    <div id="pillarDiv" class="font-bold text-[var(--text-main)] mt-0.5">0 / 25</div>
+                  </div>
+                  <div class="cp-card-sub rounded-xl p-2.5">
+                    <div class="text-[10px] text-[var(--text-muted)]">Volume & Bal</div>
+                    <div id="pillarVol" class="font-bold text-[var(--text-main)] mt-0.5">0 / 25</div>
+                  </div>
+                  <div class="cp-card-sub rounded-xl p-2.5">
+                    <div class="text-[10px] text-[var(--text-muted)]">Gas & Health</div>
+                    <div id="pillarGas" class="font-bold text-[var(--text-main)] mt-0.5">0 / 20</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Compact Per-Chain Mini Score Strip (Shown when All 8 Chains is selected) -->
+            <div id="allChainsMiniStrip" class="hidden pt-4 border-t border-[var(--border)]">
+              <div class="font-mono-code text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] mb-2.5">
+                Per-Chain Activity Scores (Click any chain to inspect)
+              </div>
+              <div id="allChainsMiniGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2"></div>
+            </div>
+          </div>
+
+          <!-- Card 2: Estimated Top % (Benchmark Estimate) -->
+          <div class="lg:col-span-4 rounded-2xl p-6 text-white flex flex-col justify-between shadow-md" style="background: var(--hero-gradient);">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono-code text-[10px] font-bold uppercase tracking-wider text-sky-100">Relative Standing</span>
+              <span class="font-mono-code text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-white">
+                Benchmark Estimate
+              </span>
+            </div>
+            <div class="my-4">
+              <div class="text-xs text-sky-100/85">Estimated Wallet Tier</div>
+              <div id="heroTopPct" class="text-4xl sm:text-5xl font-extrabold tracking-tight mt-1">Top --%</div>
+            </div>
+            <p class="text-[11px] text-sky-100/85 leading-relaxed">
+              <strong>Benchmark Estimate:</strong> Calculated from chain activity thresholds (interactions, active days, balance & deployments) rather than a live global database rank.
+            </p>
+          </div>
+        </div>
+
+        <!-- 3. Activity Profile Card (5 Clean Stat Blocks) -->
+        <div class="space-y-3">
+          <div class="section-heading">Activity Profile</div>
+          <div class="cp-card rounded-2xl p-4 sm:p-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+            <div class="cp-card-sub rounded-xl p-3.5">
+              <div class="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+                <i data-lucide="clock" class="w-3.5 h-3.5" style="color: var(--accent-sky);"></i>
+                <span>Last Activity</span>
+              </div>
+              <div id="statLastActivity" class="mt-1.5 text-base sm:text-lg font-extrabold text-[var(--text-main)]">--</div>
+              <div id="statLastActivityDate" class="font-mono-code text-[10px] text-[var(--text-muted)] mt-0.5">--</div>
+            </div>
+
+            <div class="cp-card-sub rounded-xl p-3.5">
+              <div class="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+                <i data-lucide="hourglass" class="w-3.5 h-3.5" style="color: var(--accent-violet);"></i>
+                <span>Wallet Age</span>
+              </div>
+              <div id="statWalletAge" class="mt-1.5 text-base sm:text-lg font-extrabold text-[var(--text-main)]">0 days</div>
+              <div id="statFirstTxDate" class="font-mono-code text-[10px] text-[var(--text-muted)] mt-0.5">Since --</div>
+            </div>
+
+            <div class="cp-card-sub rounded-xl p-3.5">
+              <div class="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+                <i data-lucide="calendar-check" class="w-3.5 h-3.5" style="color: var(--accent-emerald);"></i>
+                <span>Observed Active Days</span>
+              </div>
+              <div id="statActiveDays" class="mt-1.5 text-base sm:text-lg font-extrabold" style="color: var(--accent-emerald);">0</div>
+              <div class="font-mono-code text-[10px] text-[var(--text-muted)] mt-0.5">Unique active days</div>
+            </div>
+
+            <div class="cp-card-sub rounded-xl p-3.5">
+              <div class="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+                <i data-lucide="calendar-range" class="w-3.5 h-3.5" style="color: var(--accent-sky);"></i>
+                <span>Observed Active Weeks</span>
+              </div>
+              <div id="statActiveWeeks" class="mt-1.5 text-base sm:text-lg font-extrabold text-[var(--text-main)]">0</div>
+              <div class="font-mono-code text-[10px] text-[var(--text-muted)] mt-0.5">ISO active weeks</div>
+            </div>
+
+            <div class="cp-card-sub rounded-xl p-3.5 col-span-2 sm:col-span-1">
+              <div class="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+                <i data-lucide="calendar" class="w-3.5 h-3.5" style="color: var(--accent-orange);"></i>
+                <span>Observed Active Months</span>
+              </div>
+              <div id="statActiveMonths" class="mt-1.5 text-base sm:text-lg font-extrabold text-[var(--text-main)]">0</div>
+              <div class="font-mono-code text-[10px] text-[var(--text-muted)] mt-0.5">Unique calendar months</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. On-Chain & Volume Stats Grid (6 Clean Stat Cards) -->
+        <div class="space-y-3">
+          <div class="section-heading">On-Chain & Volume Metrics</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="cp-card rounded-2xl p-5 flex items-start justify-between">
+              <div>
+                <div class="text-xs font-medium text-[var(--text-muted)]">Total Interactions</div>
+                <div id="statInteractions" class="mt-1.5 text-2xl sm:text-3xl font-extrabold text-[var(--text-main)]">0</div>
+                <div id="statInteractionsSub" class="font-mono-code text-[11px] text-[var(--text-muted)] mt-1">Lifetime transactions</div>
+              </div>
+              <div class="w-10 h-10 rounded-xl cp-card-sub flex items-center justify-center" style="color: var(--accent-sky);">
+                <i data-lucide="shuffle" class="w-5 h-5"></i>
+              </div>
+            </div>
+
+            <div class="cp-card rounded-2xl p-5 flex items-start justify-between">
+              <div>
+                <div class="text-xs font-medium text-[var(--text-muted)]">Unique Destinations</div>
+                <div id="statUniqueDest" class="mt-1.5 text-2xl sm:text-3xl font-extrabold text-[var(--text-main)]">0</div>
+                <div class="font-mono-code text-[11px] text-[var(--text-muted)] mt-1">Distinct contracts & addresses</div>
+              </div>
+              <div class="w-10 h-10 rounded-xl cp-card-sub flex items-center justify-center" style="color: var(--accent-violet);">
+                <i data-lucide="git-branch" class="w-5 h-5"></i>
+              </div>
+            </div>
+
+            <div class="cp-card rounded-2xl p-5 flex items-start justify-between">
+              <div>
+                <div class="text-xs font-medium text-[var(--text-muted)]">Native Balance</div>
+                <div id="statNativeBalUsd" class="mt-1.5 text-2xl sm:text-3xl font-extrabold text-[var(--text-main)]">$0.00</div>
+                <div id="statNativeBalToken" class="font-mono-code text-[11px] text-[var(--text-muted)] mt-1">0.0000 ETH</div>
+              </div>
+              <div class="w-10 h-10 rounded-xl cp-card-sub flex items-center justify-center" style="color: var(--accent-emerald);">
+                <i data-lucide="wallet" class="w-5 h-5"></i>
+              </div>
+            </div>
+
+            <div class="cp-card rounded-2xl p-5 flex items-start justify-between">
+              <div>
+                <div class="text-xs font-medium text-[var(--text-muted)]">Observed Native Volume</div>
+                <div id="statNativeVolUsd" class="mt-1.5 text-2xl sm:text-3xl font-extrabold" style="color: var(--accent-emerald);">$0.00</div>
+                <div id="statNativeVolToken" class="font-mono-code text-[11px] text-[var(--text-muted)] mt-1">0.0000 ETH</div>
+              </div>
+              <div class="w-10 h-10 rounded-xl cp-card-sub flex items-center justify-center" style="color: var(--accent-emerald);">
+                <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+              </div>
+            </div>
+
+            <div class="cp-card rounded-2xl p-5 flex items-start justify-between">
+              <div>
+                <div class="text-xs font-medium text-[var(--text-muted)]">Stablecoin & ERC-20 Volume</div>
+                <div id="statErc20VolUsd" class="mt-1.5 text-2xl sm:text-3xl font-extrabold" style="color: var(--accent-sky);">$0.00</div>
+                <div id="statErc20Sub" class="font-mono-code text-[11px] text-[var(--text-muted)] mt-1">USDC, USDT, WETH & DAI</div>
+              </div>
+              <div class="w-10 h-10 rounded-xl cp-card-sub flex items-center justify-center" style="color: var(--accent-sky);">
+                <i data-lucide="coins" class="w-5 h-5"></i>
+              </div>
+            </div>
+
+            <div class="cp-card rounded-2xl p-5 flex items-start justify-between">
+              <div>
+                <div class="text-xs font-medium text-[var(--text-muted)]">Contract Deployments</div>
+                <div id="statDeploys" class="mt-1.5 text-2xl sm:text-3xl font-extrabold" style="color: var(--accent-orange);">0</div>
+                <div class="font-mono-code text-[11px] text-[var(--text-muted)] mt-1">Created smart contracts</div>
+              </div>
+              <div class="w-10 h-10 rounded-xl cp-card-sub flex items-center justify-center" style="color: var(--accent-orange);">
+                <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. Protocol Activity Row (4 Status Cards) -->
+        <div class="space-y-3">
+          <div class="section-heading">Protocol Activity Detection</div>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="cp-card rounded-2xl p-4 sm:p-5 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-2 text-xs font-bold text-[var(--text-main)]">
+                  <i data-lucide="repeat" class="w-4 h-4" style="color: var(--accent-sky);"></i> Swapping
+                </span>
+                <span id="protoSwapBadge" class="font-mono-code text-[10px] font-bold px-2 py-0.5 rounded-full cp-card-sub text-[var(--text-muted)]">Inactive</span>
+              </div>
+              <div id="protoSwapCount" class="text-2xl font-extrabold text-[var(--text-main)]">0 txns</div>
+            </div>
+
+            <div class="cp-card rounded-2xl p-4 sm:p-5 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-2 text-xs font-bold text-[var(--text-main)]">
+                  <i data-lucide="lock" class="w-4 h-4" style="color: var(--accent-violet);"></i> Staking
+                </span>
+                <span id="protoStakeBadge" class="font-mono-code text-[10px] font-bold px-2 py-0.5 rounded-full cp-card-sub text-[var(--text-muted)]">Inactive</span>
+              </div>
+              <div id="protoStakeCount" class="text-2xl font-extrabold text-[var(--text-main)]">0 txns</div>
+            </div>
+
+            <div class="cp-card rounded-2xl p-4 sm:p-5 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-2 text-xs font-bold text-[var(--text-main)]">
+                  <i data-lucide="landmark" class="w-4 h-4" style="color: var(--accent-emerald);"></i> Lending
+                </span>
+                <span id="protoLendBadge" class="font-mono-code text-[10px] font-bold px-2 py-0.5 rounded-full cp-card-sub text-[var(--text-muted)]">Inactive</span>
+              </div>
+              <div id="protoLendCount" class="text-2xl font-extrabold text-[var(--text-main)]">0 txns</div>
+            </div>
+
+            <div class="cp-card rounded-2xl p-4 sm:p-5 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-2 text-xs font-bold text-[var(--text-main)]">
+                  <i data-lucide="waypoints" class="w-4 h-4" style="color: var(--accent-orange);"></i> Bridging
+                </span>
+                <span id="protoBridgeBadge" class="font-mono-code text-[10px] font-bold px-2 py-0.5 rounded-full cp-card-sub text-[var(--text-muted)]">Inactive</span>
+              </div>
+              <div id="protoBridgeCount" class="text-2xl font-extrabold text-[var(--text-main)]">0 txns</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6. First Funder & Self-Audit Health Badges -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- First Funder Card -->
+          <div class="lg:col-span-5 cp-card rounded-2xl p-5 flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between">
+              <span class="font-mono-code text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Initial Funding Source (First Funder)</span>
+              <i data-lucide="arrow-down-left" class="w-4 h-4" style="color: var(--accent-emerald);"></i>
+            </div>
+            <div id="firstFunderMain" class="font-mono-code text-sm font-bold text-[var(--text-main)] flex items-center gap-2">
+              <span>No incoming transfer detected</span>
+            </div>
+            <div id="firstFunderSub" class="font-mono-code text-[11px] text-[var(--text-muted)]">--</div>
+          </div>
+
+          <!-- Self-Audit Health Badges -->
+          <div class="lg:col-span-7 cp-card rounded-2xl p-5 flex flex-col justify-between gap-2.5">
+            <div class="flex items-center justify-between">
+              <span class="font-mono-code text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Self-Audit & Sybil Risk Flags</span>
+              <i data-lucide="shield-check" class="w-4 h-4" style="color: var(--accent-sky);"></i>
+            </div>
+            <div id="auditBadgesWrap" class="flex flex-wrap items-center gap-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== COLLAPSIBLE EXTRA DETAILS BUTTON ==================== -->
+        <div class="pt-2">
+          <button id="toggleDetailsBtn" onclick="toggleFullDetails()" class="w-full py-4 px-6 rounded-2xl cp-card hover:border-[var(--accent-sky)] flex items-center justify-between gap-3 transition cursor-pointer group">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-sky-600/15 flex items-center justify-center" style="color: var(--accent-sky);">
+                <i data-lucide="layers" class="w-5 h-5"></i>
+              </div>
+              <div class="text-left">
+                <div id="toggleDetailsTitle" class="text-sm sm:text-base font-bold text-[var(--text-main)] group-hover:text-[var(--accent-sky)] transition">
+                  Show Full Details (Categories, NFTs, Monthly & Gas)
+                </div>
+                <div class="text-xs text-[var(--text-muted)]">
+                  Expand manual airdrop score simulator, monthly historical price breakdown, NFT mint log, gas analysis & 6-month heatmap
+                </div>
+              </div>
+            </div>
+            <i id="toggleDetailsChevron" data-lucide="chevron-down" class="w-5 h-5 text-[var(--text-muted)] transition-transform duration-200"></i>
+          </button>
+        </div>
+
+        <!-- ==================== EXPANDABLE DEEP ANALYTICS SECTION ==================== -->
+        <div id="fullDetailsSection" class="hidden space-y-6 pt-2">
+
+          <!-- A. Manual Official Score / Airdrop Tier Simulator -->
+          <div class="cp-card rounded-2xl p-5 sm:p-6">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+              <div class="space-y-1 max-w-xl">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono-code text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/15" style="color: var(--accent-amber);">Manual Simulator</span>
+                  <h3 class="text-base font-bold text-[var(--text-main)]">Official Protocol Score & Composite Airdrop Tier</h3>
+                </div>
+                <p class="text-xs text-[var(--text-muted)] leading-relaxed">
+                  Enter your official protocol score (e.g., Soneium Score 0–100) to combine it with your on-chain Activity Score (45% on-chain + 55% official score) and preview your projected tier.
+                </p>
+              </div>
+
+              <div class="flex-1 max-w-md space-y-2">
+                <div class="flex items-center justify-between font-mono-code text-xs">
+                  <span class="text-[var(--text-muted)]">Official Score Input:</span>
+                  <strong id="manualScoreVal" class="text-base" style="color: var(--accent-amber);">0 / 100</strong>
+                </div>
+                <input id="manualScoreInput" type="range" min="0" max="100" value="0" oninput="onManualScoreSlide(this.value)" class="w-full accent-sky-600 cursor-pointer" />
+              </div>
+
+              <div class="cp-card-sub rounded-xl px-4 py-3 text-center min-w-[170px]">
+                <div class="font-mono-code text-[10px] uppercase text-[var(--text-muted)]">Composite Tier</div>
+                <div id="compositeTierText" class="text-sm font-extrabold text-[var(--text-main)] mt-0.5">--</div>
+                <div id="compositeScoreSub" class="font-mono-code text-[11px] text-[var(--text-muted)]">Composite: --/100</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- B. Monthly Budget Summary (3 Cards) -->
+          <div class="space-y-3">
+            <div class="section-heading">Monthly Budget Summary</div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="cp-card rounded-2xl p-5" style="border-left: 4px solid var(--accent-emerald);">
+                <div class="font-mono-code text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Avg Monthly Spend</div>
+                <div id="detAvgMonthly" class="mt-1 text-2xl sm:text-3xl font-extrabold" style="color: var(--accent-emerald);">$0.00</div>
+                <div class="text-xs text-[var(--text-muted)] mt-1">Excluding outlier spike months</div>
+              </div>
+              <div class="cp-card rounded-2xl p-5" style="border-left: 4px solid var(--accent-amber);">
+                <div class="font-mono-code text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Suggested Monthly Budget</div>
+                <div id="detSuggestedBudget" class="mt-1 text-2xl sm:text-3xl font-extrabold" style="color: var(--accent-amber);">$0.00</div>
+                <div class="text-xs text-[var(--text-muted)] mt-1">Recommended +10% buffer</div>
+              </div>
+              <div class="cp-card rounded-2xl p-5" style="border-left: 4px solid var(--accent-sky);">
+                <div class="font-mono-code text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Active Months Ratio</div>
+                <div id="detActiveMonthsRatio" class="mt-1 text-2xl sm:text-3xl font-extrabold" style="color: var(--accent-sky);">0 / 0</div>
+                <div class="text-xs text-[var(--text-muted)] mt-1">Active out of total tracked months</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- C. Spend by Category + NFT Collection Log -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Spend by Category Table -->
+            <div class="space-y-3">
+              <div class="section-heading">Spend by Category</div>
+              <div class="cp-card rounded-2xl overflow-hidden">
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr class="cp-card-sub border-b border-[var(--border)] font-mono-code text-[10px] uppercase text-[var(--text-muted)]">
+                        <th class="py-3 px-4">Category</th>
+                        <th class="py-3 px-3 text-right">Txns</th>
+                        <th class="py-3 px-3 text-right">Native</th>
+                        <th class="py-3 px-3 text-right">USD</th>
+                        <th class="py-3 px-4 w-28">% Share</th>
+                      </tr>
+                    </thead>
+                    <tbody id="detCategoryBody" class="divide-y divide-[var(--border)] font-mono-code"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- NFT Collection / Minting Log Table -->
+            <div class="space-y-3">
+              <div class="section-heading">NFT Collection / Minting Log</div>
+              <div class="cp-card rounded-2xl overflow-hidden">
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr class="cp-card-sub border-b border-[var(--border)] font-mono-code text-[10px] uppercase text-[var(--text-muted)]">
+                        <th class="py-3 px-4">Method</th>
+                        <th class="py-3 px-3 text-right">Txns</th>
+                        <th class="py-3 px-3 text-right">Value</th>
+                        <th class="py-3 px-3 text-right">Gas</th>
+                        <th class="py-3 px-4 text-right">Total USD</th>
+                      </tr>
+                    </thead>
+                    <tbody id="detNftBody" class="divide-y divide-[var(--border)] font-mono-code"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- D. Monthly Breakdown (Actual Historical Prices) -->
+          <div class="space-y-3">
+            <div class="section-heading">Monthly Breakdown (Actual Historical Prices)</div>
+            <div class="cp-card rounded-2xl overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="cp-card-sub border-b border-[var(--border)] font-mono-code text-[10px] uppercase text-[var(--text-muted)]">
+                      <th class="py-3 px-4">Month</th>
+                      <th class="py-3 px-3 text-right">Hist. Price</th>
+                      <th class="py-3 px-3 text-right">Txns</th>
+                      <th class="py-3 px-3 text-right">Native Vol</th>
+                      <th class="py-3 px-3 text-right">USD Vol</th>
+                      <th class="py-3 px-3 text-right">% of Total</th>
+                      <th class="py-3 px-4 w-40">Distribution</th>
+                    </tr>
+                  </thead>
+                  <tbody id="detMonthlyBody" class="divide-y divide-[var(--border)] font-mono-code"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- E. Gas Analysis (3 Cards) -->
+          <div class="space-y-3">
+            <div class="section-heading">Gas Analysis</div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="cp-card rounded-2xl p-5" style="border-left: 4px solid var(--accent-orange);">
+                <div class="font-mono-code text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Gas — Success</div>
+                <div id="detGasSuccess" class="mt-1 text-2xl sm:text-3xl font-extrabold" style="color: var(--accent-orange);">$0.00</div>
+                <div id="detGasSuccessSub" class="font-mono-code text-xs text-[var(--text-muted)] mt-1">0 successful transactions</div>
+              </div>
+              <div class="cp-card rounded-2xl p-5" style="border-left: 4px solid var(--accent-rose);">
+                <div class="font-mono-code text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Gas — Failed</div>
+                <div id="detGasFailed" class="mt-1 text-2xl sm:text-3xl font-extrabold" style="color: var(--accent-rose);">$0.00</div>
+                <div id="detGasFailedSub" class="font-mono-code text-xs text-[var(--text-muted)] mt-1">0 failed transactions</div>
+              </div>
+              <div class="cp-card rounded-2xl p-5" style="border-left: 4px solid var(--accent-sky);">
+                <div class="font-mono-code text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Gas % of Total Spend</div>
+                <div id="detGasPct" class="mt-1 text-2xl sm:text-3xl font-extrabold" style="color: var(--accent-sky);">0.00%</div>
+                <div class="font-mono-code text-xs text-[var(--text-muted)] mt-1">Fee-to-volume overhead</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- F. 6-Month Activity Heatmap -->
+          <div class="space-y-3">
+            <div class="section-heading">6-Month Activity Heatmap (Last 180 Days)</div>
+            <div class="cp-card rounded-2xl p-5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <span class="text-xs text-[var(--text-muted)]">Daily on-chain transaction intensity over the past 180 days</span>
+                <div class="flex items-center gap-1.5 font-mono-code text-[10px] text-[var(--text-muted)]">
+                  <span>Less</span>
+                  <span class="w-3.5 h-3.5 rounded-sm" style="background: var(--hm-0);"></span>
+                  <span class="w-3.5 h-3.5 rounded-sm" style="background: var(--hm-1);"></span>
+                  <span class="w-3.5 h-3.5 rounded-sm" style="background: var(--hm-2);"></span>
+                  <span class="w-3.5 h-3.5 rounded-sm" style="background: var(--hm-3);"></span>
+                  <span class="w-3.5 h-3.5 rounded-sm" style="background: var(--hm-4);"></span>
+                  <span>More</span>
+                </div>
+              </div>
+              <div class="overflow-x-auto pb-2">
+                <div id="detHeatmapGrid" class="inline-grid grid-flow-col grid-rows-7 gap-1.5 min-w-max"></div>
+              </div>
+              <div id="detHeatmapHover" class="mt-2 font-mono-code text-xs text-[var(--text-muted)] h-4">Hover over any square to inspect daily transaction count.</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODE 2: BULK COMPARE                                                  -->
+    <!-- ===================================================================== -->
+    <section id="modeBulk" class="hidden space-y-6">
+      <div class="cp-card rounded-2xl p-5 sm:p-7 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-[var(--text-main)]">Bulk Wallet Compare</h2>
+            <p class="text-xs sm:text-sm text-[var(--text-muted)]">Paste multiple wallet addresses (one per line) to compare scores, active days, volume & gas side-by-side.</p>
+          </div>
+          <div class="w-full sm:w-64">
+            <select id="bulkChainSelect" class="w-full h-11 px-3.5 rounded-xl cp-input text-xs font-semibold cursor-pointer">
+              <option value="all">All 8 Chains (Overall)</option>
+              <option value="soneium" selected>Soneium</option>
+              <option value="base">Base</option>
+              <option value="ink">Ink</option>
+              <option value="unichain">Unichain</option>
+              <option value="robinhood">Robinhood Chain</option>
+              <option value="hyperevm">HyperEVM</option>
+              <option value="arc">Arc</option>
+              <option value="tempo">Tempo</option>
+            </select>
+          </div>
+        </div>
+
+        <textarea id="bulkInputTextarea" rows="5" placeholder="Paste wallet addresses (one per line) or ENS/Basenames..." class="w-full p-4 rounded-xl cp-input font-mono-code text-xs"></textarea>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <span class="font-mono-code text-[11px] text-[var(--text-muted)]">Scans sequentially with live progress & caches results locally.</span>
+          <div class="flex items-center gap-2">
+            <button onclick="exportBulkCSV()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold cp-card-sub hover:border-[var(--accent-sky)] text-[var(--text-main)] transition cursor-pointer">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>Export Bulk CSV</span>
+            </button>
+            <button onclick="runBulkCompare()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+              <i data-lucide="play" class="w-4 h-4"></i>
+              <span>Scan All Wallets</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bulk Comparison Results Table -->
+      <div id="bulkResultsCard" class="hidden cp-card rounded-2xl overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-[var(--border)] flex items-center justify-between">
+          <h3 class="text-base font-bold text-[var(--text-main)]">Comparison Matrix (Click headers to sort)</h3>
+          <span id="bulkResultCount" class="font-mono-code text-xs text-[var(--text-muted)]">0 wallets</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse whitespace-nowrap text-xs">
+            <thead>
+              <tr class="cp-card-sub border-b border-[var(--border)] font-mono-code text-[10px] uppercase text-[var(--text-muted)] select-none">
+                <th class="py-3 px-4 cursor-pointer hover:text-[var(--text-main)]" onclick="sortBulk('address')">Wallet</th>
+                <th class="py-3 px-3 text-center cursor-pointer hover:text-[var(--text-main)]" onclick="sortBulk('score')">Score</th>
+                <th class="py-3 px-3 text-center cursor-pointer hover:text-[var(--text-main)]" onclick="sortBulk('topPct')">Est. Top %</th>
+                <th class="py-3 px-3 text-right cursor-pointer hover:text-[var(--text-main)]" onclick="sortBulk('totalTx')">Txns</th>
+                <th class="py-3 px-3 text-center cursor-pointer hover:text-[var(--text-main)]" onclick="sortBulk('activeDays')">Days / Mos</th>
+                <th class="py-3 px-3 text-right cursor-pointer hover:text-[var(--text-main)]" onclick="sortBulk('totalVolUsd')">Total Vol</th>
+                <th class="py-3 px-3 text-right cursor-pointer hover:text-[var(--text-main)]" onclick="sortBulk('balanceUsd')">Balance</th>
+                <th class="py-3 px-3 text-right cursor-pointer hover:text-[var(--text-main)]" onclick="sortBulk('gasUsd')">Gas Spent</th>
+                <th class="py-3 px-4 text-right">Inspect</th>
+              </tr>
+            </thead>
+            <tbody id="bulkTableBody" class="divide-y divide-[var(--border)] font-mono-code"></tbody>
+            <tfoot id="bulkTableFoot" class="cp-card-sub border-t-2 border-[var(--border-strong)] font-mono-code font-bold"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODE 3: SAVED WATCHLIST                                               -->
+    <!-- ===================================================================== -->
+    <section id="modeSaved" class="hidden space-y-6">
+      <div class="cp-card rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-[var(--text-main)]">Saved Watchlist (Local Cache)</h2>
+          <p class="text-xs sm:text-sm text-[var(--text-muted)]">Previously scanned wallets are stored privately in your browser's localStorage for instant re-opening.</p>
+        </div>
+        <button onclick="clearSavedWatchlist()" class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold cp-card-sub hover:border-rose-500 transition cursor-pointer" style="color: var(--accent-rose);">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          <span>Clear All Saved</span>
+        </button>
+      </div>
+
+      <div id="savedEmptyState" class="cp-card rounded-2xl p-12 text-center space-y-2">
+        <i data-lucide="bookmark" class="w-8 h-8 mx-auto text-[var(--text-muted)]"></i>
+        <h3 class="text-base font-bold text-[var(--text-main)]">No saved wallets yet</h3>
+        <p class="text-xs text-[var(--text-muted)]">Search any wallet in Single Search or Bulk Compare and it will automatically appear here.</p>
+      </div>
+
+      <div id="savedGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER WITH DEVELOPER ATTRIBUTION ==================== -->
+  <footer class="border-t border-[var(--border)] mt-12" style="background: var(--bg-card);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[var(--text-muted)]">
+      <div class="flex items-center gap-2 font-semibold text-[var(--text-sub)]">
+        <span>ChainPulse · Built by</span>
+        <a href="https://x.com/gabup77" target="_blank" rel="noopener noreferrer" class="font-bold hover:underline" style="color: var(--accent-sky);">GabuP (@gabup77)</a>
+      </div>
+      <div class="font-mono-code text-[11px] text-center sm:text-right">
+        100% Client-Side Privacy · Soneium • Base • Ink • Unichain • Robinhood • HyperEVM • Arc • Tempo
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== SETTINGS MODAL ==================== -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="cp-card rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-[var(--text-main)]">API & Scan Settings</h3>
+        <button onclick="closeSettingsModal()" class="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-main)] cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4 text-xs">
+        <div>
+          <label class="block font-mono-code text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
+            Optional Etherscan V2 API Key (Free Tier Supported)
+          </label>
+          <input id="settingsEtherscanKey" type="password" placeholder="Paste optional Etherscan API key for higher rate limits" class="w-full h-11 px-3.5 rounded-xl cp-input font-mono-code" />
+          <p class="text-[11px] text-[var(--text-muted)] mt-1">
+            Used for HyperEVM (chainid 999), Arc (chainid 5042), and Base fallback. Stored strictly in your browser localStorage.
+          </p>
+        </div>
+
+        <div>
+          <label class="block font-mono-code text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
+            Blockscout Max Scan Depth
+          </label>
+          <select id="settingsBlockscoutDepth" class="w-full h-11 px-3.5 rounded-xl cp-input font-mono-code">
+            <option value="10000">Up to 10,000 transactions</option>
+            <option value="15000" selected>Up to 15,000+ transactions (Full History)</option>
+            <option value="25000">Up to 25,000 transactions (Deep Archive)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-[var(--border)] flex items-center justify-end gap-2">
+        <button onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text-main)] cursor-pointer">Cancel</button>
+        <button onclick="saveSettingsModal()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold cursor-pointer">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toastBox" class="hidden fixed bottom-5 right-5 z-50 cp-card px-4 py-3 rounded-xl shadow-xl flex items-center gap-2 text-xs font-semibold" style="border-color: var(--accent-emerald);">
+    <i data-lucide="check-circle-2" class="w-4 h-4" style="color: var(--accent-emerald);"></i>
+    <span id="toastMsg" class="text-[var(--text-main)]">Done</span>
+  </div>
+
+  <!-- ==================== MAIN JAVASCRIPT ENGINE ==================== -->
+  <script>
+    // =========================================================================
+    // 1. CHAIN CONFIGURATION & BENCHMARKS
+    // =========================================================================
+    const CHAINS = [
+      {
+        id: 'soneium',
+        name: 'Soneium',
+        symbol: 'ETH',
+        priceKey: 'ETH',
+        blockscoutV2: 'https://soneium.blockscout.com/api/v2',
+        blockscoutLegacy: 'https://soneium.blockscout.com/api',
+        bench: { tx: 150, days: 30, bal: 50, deploys: 2 }
+      },
+      {
+        id: 'base',
+        name: 'Base',
+        symbol: 'ETH',
+        priceKey: 'ETH',
+        blockscoutV2: 'https://base.blockscout.com/api/v2',
+        blockscoutLegacy: 'https://base.blockscout.com/api',
+        etherscanChainId: 8453,
+        bench: { tx: 250, days: 45, bal: 100, deploys: 2 }
+      },
+      {
+        id: 'ink',
+        name: 'Ink',
+        symbol: 'ETH',
+        priceKey: 'ETH',
+        blockscoutV2: 'https://explorer.inkonchain.com/api/v2',
+        blockscoutLegacy: 'https://explorer.inkonchain.com/api',
+        bench: { tx: 100, days: 20, bal: 30, deploys: 1 }
+      },
+      {
+        id: 'unichain',
+        name: 'Unichain',
+        symbol: 'ETH',
+        priceKey: 'ETH',
+        blockscoutV2: 'https://unichain.blockscout.com/api/v2',
+        blockscoutLegacy: 'https://unichain.blockscout.com/api',
+        bench: { tx: 120, days: 25, bal: 40, deploys: 1 }
+      },
+      {
+        id: 'robinhood',
+        name: 'Robinhood Chain',
+        symbol: 'ETH',
+        priceKey: 'ETH',
+        blockscoutV2: 'https://explorer.testnet.chain.robinhood.com/api/v2',
+        blockscoutLegacy: 'https://explorer.testnet.chain.robinhood.com/api',
+        bench: { tx: 80, days: 15, bal: 25, deploys: 1 }
+      },
+      {
+        id: 'hyperevm',
+        name: 'HyperEVM',
+        symbol: 'HYPE',
+        priceKey: 'HYPE',
+        etherscanChainId: 999,
+        blockscoutV2: 'https://hyperevm.blockscout.com/api/v2',
+        blockscoutLegacy: 'https://hyperevm.blockscout.com/api',
+        bench: { tx: 120, days: 25, bal: 100, deploys: 1 }
+      },
+      {
+        id: 'arc',
+        name: 'Arc',
+        symbol: 'USDC',
+        priceKey: 'USD',
+        etherscanChainId: 5042,
+        blockscoutV2: 'https://explorer.testnet.arc.io/api/v2',
+        blockscoutLegacy: 'https://explorer.testnet.arc.io/api',
+        bench: { tx: 80, days: 15, bal: 25, deploys: 1 }
+      },
+      {
+        id: 'tempo',
+        name: 'Tempo',
+        symbol: 'USD',
+        priceKey: 'USD',
+        tempoIndexer: 'https://api.tempo.xyz/v1/indexer/query',
+        tempoRpc: 'https://rpc.tempo.xyz',
+        bench: { tx: 80, days: 15, bal: 25, deploys: 1 }
+      }
+    ];
+
+    const STABLE_SYMBOLS = new Set(['USDC', 'USDT', 'DAI', 'USDBC', 'USDC.E', 'USDT0', 'FDUSD', 'PYUSD']);
+    const WETH_SYMBOLS = new Set(['WETH', 'ETH', 'STETH', 'WSTETH', 'CBETH']);
+
+    const FALLBACK_MONTHLY_PRICES = {
+      ETH: {
+        '2024-06': 3500, '2024-07': 3250, '2024-08': 2650, '2024-09': 2500, '2024-10': 2550, '2024-11': 3150, '2024-12': 3650,
+        '2025-01': 3300, '2025-02': 2750, '2025-03': 2100, '2025-04': 1850, '2025-05': 2400, '2025-06': 2499,
+        '2025-07': 3210, '2025-08': 3680, '2025-09': 4104, '2025-10': 4104, '2025-11': 3024, '2025-12': 3180,
+        '2026-01': 3077, '2026-02': 2023, '2026-03': 1944, '2026-04': 2250, '2026-05': 2480, '2026-06': 2620,
+        '2026-07': 2890, '2026-08': 3050, '2026-09': 3120, '2026-10': 3280, '2026-11': 3400, '2026-12': 3350
+      },
+      HYPE: {
+        '2025-01': 22.5, '2025-02': 21.0, '2025-03': 16.5, '2025-04': 18.0, '2025-05': 26.0, '2025-06': 32.0,
+        '2025-07': 38.0, '2025-08': 41.0, '2025-09': 44.0, '2025-10': 39.0, '2025-11': 34.0, '2025-12': 31.0,
+        '2026-01': 29.0, '2026-02': 25.5, '2026-03': 24.0, '2026-04': 26.0, '2026-05': 28.0, '2026-06': 30.0,
+        '2026-07': 31.5, '2026-08': 33.0, '2026-09': 32.0, '2026-10': 34.0, '2026-11': 35.0, '2026-12': 34.5
+      }
+    };
+
+    const STORAGE_KEY = 'chainpulse_gabup_v1';
+    const THEME_KEY = 'chainpulse_theme_v1';
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    let appState = {
+      settings: {
+        etherscanKey: '',
+        maxBlockscoutTxns: 15000
+      },
+      cache: {}, // { [addressLower]: { ensName, updatedAt, chains: { [chainId]: { balanceNative, transactions, tokenTransfers, fetchedAt } } } }
+      prices: {
+        live: { ETH: 3350, HYPE: 34.5, USD: 1 },
+        monthly: JSON.parse(JSON.stringify(FALLBACK_MONTHLY_PRICES))
+      }
+    };
+
+    let currentSession = {
+      address: '',
+      ensName: '',
+      chainId: 'soneium',
+      masked: true,
+      metrics: null,
+      perChainMetrics: {},
+      manualOfficialScore: 0
+    };
+
+    let bulkResults = [];
+    let bulkSortState = { key: 'score', dir: 'desc' };
+    let stopRequested = false;
+
+    function loadAppState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.settings) appState.settings = { ...appState.settings, ...parsed.settings };
+          if (parsed.cache) appState.cache = parsed.cache;
+          if (parsed.prices?.live) appState.prices.live = { ...appState.prices.live, ...parsed.prices.live };
+        }
+      } catch (e) {
+        console.warn('LocalStorage load skipped:', e);
+      }
+    }
+
+    function saveAppState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          settings: appState.settings,
+          cache: appState.cache,
+          prices: { live: appState.prices.live }
+        }));
+      } catch (e) {
+        console.warn('LocalStorage quota warning:', e);
+      }
+      updateSavedBadges();
+    }
+
+    // =========================================================================
+    // 3. THEME & INITIALIZATION
+    // =========================================================================
+    function applyTheme(theme) {
+      const mode = theme === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', mode);
+      localStorage.setItem(THEME_KEY, mode);
+
+      const icon = document.getElementById('themeIcon');
+      const label = document.getElementById('themeLabel');
+      if (icon && label) {
+        if (mode === 'dark') {
+          icon.setAttribute('data-lucide', 'sun');
+          icon.style.color = '#fbbf24';
+          label.textContent = 'Light';
+        } else {
+          icon.setAttribute('data-lucide', 'moon');
+          icon.style.color = '#7c3aed';
+          label.textContent = 'Dark';
+        }
+        lucide.createIcons();
+      }
+    }
+
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme') || 'light';
+      applyTheme(cur === 'dark' ? 'light' : 'dark');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadAppState();
+      applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+      updateSavedBadges();
+      fetchLiveAndHistoricalPrices();
+      lucide.createIcons();
+    });
+
+    async function fetchLiveAndHistoricalPrices() {
+      try {
+        const res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=ethereum,hyperliquid&vs_currencies=usd');
+        if (res.ok) {
+          const data = await res.json();
+          if (data.ethereum?.usd) appState.prices.live.ETH = data.ethereum.usd;
+          if (data.hyperliquid?.usd) appState.prices.live.HYPE = data.hyperliquid.usd;
+          saveAppState();
+        }
+      } catch (e) {}
+
+      document.getElementById('liveEthBadge').textContent = `$${appState.prices.live.ETH.toLocaleString()}`;
+      document.getElementById('liveHypeBadge').textContent = `$${appState.prices.live.HYPE.toLocaleString()}`;
+
+      try {
+        const ccRes = await fetch('https://min-api.cryptocompare.com/data/v2/histoday?fsym=ETH&tsym=USD&limit=540');
+        if (ccRes.ok) {
+          const cc = await ccRes.json();
+          const buckets = {};
+          for (const row of (cc.Data?.Data || [])) {
+            const ym = new Date(row.time * 1000).toISOString().slice(0, 7);
+            if (!buckets[ym]) buckets[ym] = { sum: 0, count: 0 };
+            buckets[ym].sum += (row.open + row.close) / 2;
+            buckets[ym].count++;
+          }
+          for (const ym of Object.keys(buckets)) {
+            appState.prices.monthly.ETH[ym] = Math.round(buckets[ym].sum / buckets[ym].count);
+          }
+        }
+      } catch (e) {}
+    }
+
+    function getHistoricalTokenPrice(priceKey, ym) {
+      if (priceKey === 'USD') return 1;
+      return appState.prices.monthly[priceKey]?.[ym] || appState.prices.live[priceKey] || 1;
+    }
+
+    // =========================================================================
+    // 4. UI UTILITIES & NAVIGATION
+    // =========================================================================
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastMsg').textContent = msg;
+      box.classList.remove('hidden');
+      setTimeout(() => box.classList.add('hidden'), 2800);
+    }
+
+    function showNotice(msg) {
+      document.getElementById('noticeText').textContent = msg;
+      document.getElementById('noticeBanner').classList.remove('hidden');
+    }
+
+    function copyToClipboard(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Copied to clipboard');
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function maskAddress(addr) {
+      if (!addr || addr.length < 12) return addr || '--';
+      return `${addr.slice(0, 6)}...${addr.slice(-4)}`;
+    }
+
+    function formatUsd(n) {
+      if (!n || isNaN(n)) return '$0.00';
+      if (n >= 1e6) return `$${(n / 1e6).toFixed(2)}M`;
+      if (n >= 1000) return `$${n.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
+      if (n >= 1) return `$${n.toFixed(2)}`;
+      return `$${n.toFixed(3)}`;
+    }
+
+    function formatRelativeTime(ms) {
+      if (!ms) return 'No activity';
+      const diffSec = Math.max(1, Math.floor((Date.now() - ms) / 1000));
+      if (diffSec < 60) return 'Just now';
+      const mins = Math.floor(diffSec / 60);
+      if (mins < 60) return `${mins}m ago`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `${hrs}h ago`;
+      const days = Math.floor(hrs / 24);
+      if (days === 1) return 'Yesterday';
+      if (days < 30) return `${days}d ago`;
+      const mos = Math.floor(days / 30);
+      return `${mos}mo ago`;
+    }
+
+    function getISOWeekKey(date) {
+      const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+      const dayNum = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      return `${d.getUTCFullYear()}-W${String(Math.ceil((((d - yearStart) / 86400000) + 1) / 7)).padStart(2, '0')}`;
+    }
+
+    function getGradeMeta(score) {
+      if (score >= 90) return { grade: 'S', label: 'Elite Multi-Month Activity', color: '#059669' };
+      if (score >= 78) return { grade: 'A', label: 'Strong & Consistent', color: '#0284c7' };
+      if (score >= 65) return { grade: 'B', label: 'Solid On-Chain Footprint', color: '#7c3aed' };
+      if (score >= 50) return { grade: 'C', label: 'Moderate Activity', color: '#d97706' };
+      return { grade: 'D', label: 'Early / Low Activity', color: '#e11d48' };
+    }
+
+    function switchMode(mode) {
+      ['single', 'bulk', 'saved'].forEach(m => {
+        document.getElementById(`mode${m.charAt(0).toUpperCase() + m.slice(1)}`).classList.toggle('hidden', m !== mode);
+        const deskBtn = document.getElementById(`tabBtn${m.charAt(0).toUpperCase() + m.slice(1)}`);
+        const mobBtn = document.getElementById(`mobTab${m.charAt(0).toUpperCase() + m.slice(1)}`);
+        if (deskBtn) {
+          deskBtn.className = m === mode
+            ? 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-sky-600 text-white shadow-sm flex items-center gap-1.5'
+            : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-[var(--text-muted)] hover:text-[var(--text-main)] flex items-center gap-1.5';
+        }
+        if (mobBtn) {
+          mobBtn.className = m === mode
+            ? 'flex-1 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 text-white'
+            : 'flex-1 py-1.5 rounded-lg text-xs font-semibold text-[var(--text-muted)]';
+        }
+      });
+      if (mode === 'saved') renderSavedWatchlist();
+      lucide.createIcons();
+    }
+
+    function updateSavedBadges() {
+      const count = Object.keys(appState.cache || {}).length;
+      document.getElementById('savedCountBadge').textContent = count;
+      document.getElementById('mobSavedCount').textContent = count;
+    }
+
+    // =========================================================================
+    // 5. ENS / BASENAME RESOLUTION & ADDRESS VALIDATION
+    // =========================================================================
+    async function resolveAddressOrEns(rawInput) {
+      const cleaned = (rawInput || '').trim();
+      if (!cleaned) throw new Error('Please enter a wallet address or ENS / Basename.');
+
+      const evmRegex = new RegExp('^\\x30x[a-fA-F0-9]{40}$');
+      if (evmRegex.test(cleaned)) {
+        return { address: cleaned, ensName: '' };
+      }
+
+      if (cleaned.toLowerCase().endsWith('.eth')) {
+        const res = await fetch(`https://api.ensideas.com/ens/resolve/${encodeURIComponent(cleaned.toLowerCase())}`);
+        if (!res.ok) throw new Error(`Unable to resolve ${cleaned}`);
+        const data = await res.json();
+        if (data.address && evmRegex.test(data.address)) {
+          return { address: data.address, ensName: data.name || cleaned.toLowerCase() };
+        }
+        throw new Error(`No EVM address found for ${cleaned}`);
+      }
+
+      throw new Error('Invalid format. Enter a valid 42-character EVM address or a .eth / .base.eth name.');
+    }
+
+    // =========================================================================
+    // 6. FULL HISTORY (10,000+ TXNS) & ERC-20 DATA FETCHERS
+    // =========================================================================
+    function updateProgressUI(headline, subline, pct) {
+      document.getElementById('progressBanner').classList.remove('hidden');
+      document.getElementById('progressHeadline').textContent = headline;
+      document.getElementById('progressSubline').textContent = subline;
+      document.getElementById('progressBarFill').style.width = `${Math.max(6, Math.min(100, pct))}%`;
+    }
+
+    function hideProgressUI() {
+      document.getElementById('progressBanner').classList.add('hidden');
+    }
+
+    function stopAndShowPartial() {
+      stopRequested = true;
+      showToast('Stopping scan — rendering loaded transactions...');
+    }
+
+    async function fetchChainDataFull(chain, address) {
+      const maxTx = appState.settings.maxBlockscoutTxns || 15000;
+      const etherscanKey = appState.settings.etherscanKey || '';
+
+      // 1) Tempo Chain
+      if (chain.id === 'tempo') {
+        return await fetchTempoData(chain, address);
+      }
+
+      // 2) Chains with Blockscout V2 (Soneium, Base, Ink, Unichain, Robinhood, plus fallbacks)
+      if (chain.blockscoutV2 && (chain.id !== 'hyperevm' && chain.id !== 'arc' || !etherscanKey)) {
+        try {
+          return await fetchBlockscoutFull(chain, address, maxTx);
+        } catch (err) {
+          if (chain.etherscanChainId && etherscanKey) {
+            return await fetchEtherscanV2Full(chain, address, etherscanKey);
+          }
+          throw err;
+        }
+      }
+
+      // 3) Etherscan V2 (HyperEVM 999, Arc 5042)
+      if (chain.etherscanChainId) {
+        if (!etherscanKey && chain.blockscoutV2) {
+          return await fetchBlockscoutFull(chain, address, maxTx);
+        }
+        if (!etherscanKey) {
+          throw new Error(`${chain.name} requires a free Etherscan V2 API key in Settings.`);
+        }
+        return await fetchEtherscanV2Full(chain, address, etherscanKey);
+      }
+
+      throw new Error(`No active endpoint configured for ${chain.name}`);
+    }
+
+    async function fetchBlockscoutFull(chain, address, maxTx) {
+      let balanceNative = 0;
+      const addrRes = await fetch(`${chain.blockscoutV2}/addresses/${address}`);
+      if (addrRes.ok) {
+        const addrData = await addrRes.json();
+        if (addrData.coin_balance) balanceNative = Number(addrData.coin_balance) / 1e18;
+      } else if (addrRes.status !== 404) {
+        throw new Error(`HTTP ${addrRes.status} from ${chain.name} explorer`);
+      }
+
+      const transactions = [];
+      let nextParams = null;
+      let pageNum = 0;
+
+      while (!stopRequested && transactions.length < maxTx) {
+        pageNum++;
+        let url = `${chain.blockscoutV2}/addresses/${address}/transactions`;
+        if (nextParams) {
+          url += `?${new URLSearchParams(nextParams).toString()}`;
+        }
+
+        const res = await fetch(url);
+        if (!res.ok) {
+          if (res.status === 404 && pageNum === 1) break;
+          if (transactions.length > 0) break;
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        const data = await res.json();
+        const items = data.items || [];
+        for (const tx of items) {
+          const fromAddr = tx.from?.hash ? tx.from.hash.toLowerCase() : '';
+          const toAddr = tx.to?.hash ? tx.to.hash.toLowerCase() : null;
+          const isDeploy = !toAddr || (Array.isArray(tx.tx_types) && tx.tx_types.includes('contract_creation'));
+          transactions.push({
+            hash: tx.hash,
+            timestamp: tx.timestamp ? new Date(tx.timestamp).getTime() : Date.now(),
+            from: fromAddr,
+            to: toAddr,
+            value: tx.value ? Number(tx.value) / 1e18 : 0,
+            gasFee: tx.fee?.value ? Number(tx.fee.value) / 1e18 : 0,
+            isDeploy,
+            isError: tx.status === 'error' || tx.result === 'error',
+            method: isDeploy ? 'deploy' : (tx.method || '')
+          });
+        }
+
+        const pct = Math.min(85, 10 + Math.round((transactions.length / Math.min(maxTx, 10000)) * 75));
+        updateProgressUI(
+          `Scanning ${chain.name}... ${transactions.length.toLocaleString()} transactions loaded`,
+          `Page ${pageNum} • Fetching complete lifetime history`,
+          pct
+        );
+
+        if (!data.next_page_params || items.length === 0) break;
+        nextParams = data.next_page_params;
+        await new Promise(r => setTimeout(r, 140));
+      }
+
+      // Fetch ERC-20 Token Transfers for Stablecoin & WETH volume
+      const tokenTransfers = [];
+      if (!stopRequested) {
+        updateProgressUI(
+          `Scanning ${chain.name}... Fetching ERC-20 & Stablecoin transfers`,
+          `${transactions.length.toLocaleString()} native txns loaded • Checking USDC/USDT/WETH volume`,
+          90
+        );
+        let tokNext = null;
+        for (let tp = 1; tp <= 15 && !stopRequested; tp++) {
+          let tUrl = `${chain.blockscoutV2}/addresses/${address}/token-transfers?type=ERC-20`;
+          if (tokNext) tUrl += `&${new URLSearchParams(tokNext).toString()}`;
+          const tRes = await fetch(tUrl);
+          if (!tRes.ok) break;
+          const tData = await tRes.json();
+          const tItems = tData.items || [];
+          for (const tr of tItems) {
+            const sym = (tr.token?.symbol || '').toUpperCase();
+            const dec = Number(tr.token?.decimals || tr.total?.decimals || 18);
+            const rawVal = Number(tr.total?.value || 0);
+            const amount = rawVal / Math.pow(10, dec);
+            tokenTransfers.push({
+              timestamp: tr.timestamp ? new Date(tr.timestamp).getTime() : Date.now(),
+              symbol: sym,
+              amount
+            });
+          }
+          if (!tData.next_page_params || tItems.length === 0) break;
+          tokNext = tData.next_page_params;
+        }
+      }
+
+      return { balanceNative, transactions, tokenTransfers };
+    }
+
+    async function fetchEtherscanV2Full(chain, address, apiKey) {
+      const balUrl = `https://api.etherscan.io/v2/api?chainid=${chain.etherscanChainId}&module=account&action=balance&address=${address}&tag=latest&apikey=${apiKey}`;
+      const balRes = await fetch(balUrl);
+      const balJson = await balRes.json();
+      const balanceNative = balJson.status === '1' ? Number(balJson.result) / 1e18 : 0;
+
+      const transactions = [];
+      for (let page = 1; page <= 10 && !stopRequested; page++) {
+        const txUrl = `https://api.etherscan.io/v2/api?chainid=${chain.etherscanChainId}&module=account&action=txlist&address=${address}&startblock=0&endblock=99999999&page=${page}&offset=1000&sort=desc&apikey=${apiKey}`;
+        const res = await fetch(txUrl);
+        const json = await res.json();
+        if (json.status !== '1') {
+          if (json.message === 'No transactions found') break;
+          if (transactions.length > 0) break;
+          throw new Error(json.result || json.message || 'Etherscan V2 error');
+        }
+        const rows = json.result || [];
+        for (const tx of rows) {
+          const toAddr = tx.to ? tx.to.toLowerCase() : null;
+          const isDeploy = !toAddr;
+          transactions.push({
+            hash: tx.hash,
+            timestamp: Number(tx.timeStamp) * 1000,
+            from: (tx.from || '').toLowerCase(),
+            to: toAddr,
+            value: Number(tx.value || 0) / 1e18,
+            gasFee: (Number(tx.gasUsed || 0) * Number(tx.gasPrice || 0)) / 1e18,
+            isDeploy,
+            isError: tx.isError === '1',
+            method: isDeploy ? 'deploy' : (tx.functionName ? tx.functionName.split('(')[0] : '')
+          });
+        }
+        updateProgressUI(
+          `Scanning ${chain.name}... ${transactions.length.toLocaleString()} transactions loaded`,
+          `Etherscan V2 Page ${page}/10 (up to 10,000 txns)`,
+          Math.min(85, page * 8)
+        );
+        if (rows.length < 1000) break;
+        await new Promise(r => setTimeout(r, 220));
+      }
+
+      // Fetch ERC-20 Token Transfers (action=tokentx)
+      const tokenTransfers = [];
+      if (!stopRequested) {
+        const tokUrl = `https://api.etherscan.io/v2/api?chainid=${chain.etherscanChainId}&module=account&action=tokentx&address=${address}&page=1&offset=1000&sort=desc&apikey=${apiKey}`;
+        const tokRes = await fetch(tokUrl);
+        const tokJson = await tokRes.json();
+        if (tokJson.status === '1') {
+          for (const tr of (tokJson.result || [])) {
+            const sym = (tr.tokenSymbol || '').toUpperCase();
+            const dec = Number(tr.tokenDecimal || 18);
+            const amount = Number(tr.value || 0) / Math.pow(10, dec);
+            tokenTransfers.push({
+              timestamp: Number(tr.timeStamp) * 1000,
+              symbol: sym,
+              amount
+            });
+          }
+        }
+      }
+
+      return { balanceNative, transactions, tokenTransfers };
+    }
+
+    async function fetchTempoData(chain, address) {
+      const lower = address.toLowerCase();
+      updateProgressUI(`Scanning ${chain.name}...`, 'Querying Tempo Indexer...', 45);
+      const sql = `SELECT hash, block_timestamp, from_address, to_address, value, gas_used, gas_price FROM transactions WHERE lower(from_address)='${lower}' OR lower(to_address)='${lower}' ORDER BY block_timestamp DESC LIMIT 5000`;
+      const res = await fetch(chain.tempoIndexer, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: sql })
+      });
+      if (!res.ok) throw new Error(`Tempo Indexer HTTP ${res.status}`);
+      const data = await res.json();
+      const rows = data.rows || data.data || [];
+      const transactions = rows.map(r => ({
+        hash: r.hash,
+        timestamp: new Date(r.block_timestamp).getTime(),
+        from: (r.from_address || '').toLowerCase(),
+        to: r.to_address ? r.to_address.toLowerCase() : null,
+        value: Number(r.value || 0) / 1e6,
+        gasFee: (Number(r.gas_used || 0) * Number(r.gas_price || 0)) / 1e18,
+        isDeploy: !r.to_address,
+        isError: false,
+        method: !r.to_address ? 'deploy' : ''
+      }));
+      return { balanceNative: 0, transactions, tokenTransfers: [] };
+    }
+
+    // =========================================================================
+    // 7. ANALYTICS COMPUTATION ENGINE
+    // =========================================================================
+    function classifyMethod(tx) {
+      const m = (tx.method || '').toLowerCase();
+      if (tx.isDeploy) return 'DeFi/Protocol';
+      if (/swap|exactinput|exactoutput|exchange|router|multicall|execute|trade/.test(m)) return 'Swaps/DEX';
+      if (/bridge|relay|sendmessage|depositeth|withdrawto|across|stargate|owlto|cctp/.test(m)) return 'Bridging';
+      if (/mint|lootbox|claim|safemint|collect|airdrop|nft|pyramid/.test(m)) return 'NFT Minting';
+      if (/play|checkin|gm|battle|quest|spin|roll|game|craft/.test(m)) return 'Gaming';
+      if (/stake|unstake|deposit|withdraw|supply|borrow|repay|approve|liquidity|wrap/.test(m)) return 'DeFi/Protocol';
+      if (/transfer/.test(m) || (!m && tx.value > 0)) return 'Transfers';
+      return 'Other';
+    }
+
+    function detectProtocols(tx) {
+      const m = (tx.method || '').toLowerCase();
+      return {
+        isSwap: /swap|exactinput|exactoutput|exchange|router/.test(m),
+        isStake: /stake|unstake|delegate|lock|farm/.test(m),
+        isLend: /supply|borrow|repay|lend|redeem|collateral/.test(m),
+        isBridge: /bridge|relay|sendmessage|across|stargate|owlto|cctp/.test(m)
+      };
+    }
+
+    function computeChainAnalytics(chain, address, rawData) {
+      const lowerAddr = address.toLowerCase();
+      const transactions = rawData?.transactions || [];
+      const tokenTransfers = rawData?.tokenTransfers || [];
+      const balanceNative = rawData?.balanceNative || 0;
+
+      const livePrice = appState.prices.live[chain.priceKey] || 1;
+      const balanceUsd = balanceNative * livePrice;
+
+      const uniqueDest = new Set();
+      const daysSet = new Set();
+      const weeksSet = new Set();
+      const monthsSet = new Set();
+      const dailyCounts = {};
+
+      const categories = {
+        'Swaps/DEX': { txns: 0, native: 0, usd: 0, color: '#0284c7', icon: '🔄' },
+        'DeFi/Protocol': { txns: 0, native: 0, usd: 0, color: '#7c3aed', icon: '🏦' },
+        'Bridging': { txns: 0, native: 0, usd: 0, color: '#0891b2', icon: '🌉' },
+        'NFT Minting': { txns: 0, native: 0, usd: 0, color: '#ea580c', icon: '🖼️' },
+        'Gaming': { txns: 0, native: 0, usd: 0, color: '#d97706', icon: '🎮' },
+        'Transfers': { txns: 0, native: 0, usd: 0, color: '#059669', icon: '📤' },
+        'Other': { txns: 0, native: 0, usd: 0, color: '#64748b', icon: '📦' }
+      };
+
+      const nftMethods = {};
+      const monthlyMap = {};
+
+      let deploys = 0;
+      let volumeNative = 0;
+      let volumeUsd = 0;
+      let gasSuccessUsd = 0;
+      let gasFailedUsd = 0;
+      let successCount = 0;
+      let failedCount = 0;
+      let firstTxMs = null;
+      let lastTxMs = null;
+      let firstIncomingTx = null;
+
+      let swapCount = 0, stakeCount = 0, lendCount = 0, bridgeCount = 0;
+
+      for (const tx of transactions) {
+        const ts = tx.timestamp || Date.now();
+        if (!firstTxMs || ts < firstTxMs) firstTxMs = ts;
+        if (!lastTxMs || ts > lastTxMs) lastTxMs = ts;
+
+        // Track earliest incoming transaction for First Funder
+        if (tx.to === lowerAddr && tx.from && tx.from !== lowerAddr && tx.value > 0) {
+          if (!firstIncomingTx || ts < firstIncomingTx.timestamp) {
+            firstIncomingTx = { from: tx.from, timestamp: ts, value: tx.value, symbol: chain.symbol };
+          }
+        }
+
+        const d = new Date(ts);
+        const dayKey = d.toISOString().slice(0, 10);
+        const ym = dayKey.slice(0, 7);
+        daysSet.add(dayKey);
+        weeksSet.add(getISOWeekKey(d));
+        monthsSet.add(ym);
+        dailyCounts[dayKey] = (dailyCounts[dayKey] || 0) + 1;
+
+        if (tx.to) uniqueDest.add(tx.to);
+        if (tx.isDeploy) deploys++;
+
+        const histPrice = getHistoricalTokenPrice(chain.priceKey, ym);
+        const valNative = tx.value || 0;
+        const valUsd = valNative * histPrice;
+        const feeNative = tx.gasFee || 0;
+        const feeUsd = feeNative * histPrice;
+
+        volumeNative += valNative;
+        volumeUsd += valUsd;
+
+        if (tx.isError) {
+          failedCount++;
+          gasFailedUsd += feeUsd;
+        } else {
+          successCount++;
+          gasSuccessUsd += feeUsd;
+        }
+
+        const pFlags = detectProtocols(tx);
+        if (pFlags.isSwap) swapCount++;
+        if (pFlags.isStake) stakeCount++;
+        if (pFlags.isLend) lendCount++;
+        if (pFlags.isBridge) bridgeCount++;
+
+        const cat = classifyMethod(tx);
+        categories[cat].txns++;
+        categories[cat].native += valNative;
+        categories[cat].usd += valUsd;
+
+        if (cat === 'NFT Minting') {
+          const mName = tx.method || 'mint';
+          if (!nftMethods[mName]) nftMethods[mName] = { method: mName, txns: 0, valNative: 0, gasNative: 0, totalUsd: 0 };
+          nftMethods[mName].txns++;
+          nftMethods[mName].valNative += valNative;
+          nftMethods[mName].gasNative += feeNative;
+          nftMethods[mName].totalUsd += valUsd + feeUsd;
+        }
+
+        if (!monthlyMap[ym]) monthlyMap[ym] = { month: ym, price: histPrice, txns: 0, native: 0, usd: 0 };
+        monthlyMap[ym].txns++;
+        monthlyMap[ym].native += valNative;
+        monthlyMap[ym].usd += valUsd;
+      }
+
+      // Compute ERC-20 / Stablecoin & WETH Volume
+      let erc20VolumeUsd = 0;
+      let stableTokenCount = 0;
+      for (const tr of tokenTransfers) {
+        if (!tr.amount || tr.amount <= 0) continue;
+        const sym = tr.symbol;
+        const ym = new Date(tr.timestamp || Date.now()).toISOString().slice(0, 7);
+        if (STABLE_SYMBOLS.has(sym)) {
+          erc20VolumeUsd += tr.amount;
+          stableTokenCount++;
+        } else if (WETH_SYMBOLS.has(sym)) {
+          erc20VolumeUsd += tr.amount * getHistoricalTokenPrice('ETH', ym);
+          stableTokenCount++;
+        }
+      }
+
+      const totalTx = transactions.length;
+      const totalCombinedVolUsd = volumeUsd + erc20VolumeUsd;
+      const gasUsd = gasSuccessUsd + gasFailedUsd;
+      const walletAgeDays = firstTxMs ? Math.max(1, Math.floor((Date.now() - firstTxMs) / 86400000)) : 0;
+      const daysSinceLast = lastTxMs ? Math.floor((Date.now() - lastTxMs) / 86400000) : 9999;
+
+      // Monthly Budget Summary (excluding spike outliers)
+      const monthlyArr = Object.values(monthlyMap).sort((a, b) => a.month.localeCompare(b.month));
+      const positiveSpends = monthlyArr.map(m => m.usd).filter(v => v > 0).sort((a, b) => a - b);
+      let avgMonthlySpend = 0;
+      if (positiveSpends.length > 0) {
+        const median = positiveSpends[Math.floor(positiveSpends.length / 2)];
+        const nonSpike = positiveSpends.filter(v => v <= Math.max(median * 2.5, 5));
+        const pool = nonSpike.length > 0 ? nonSpike : positiveSpends;
+        avgMonthlySpend = pool.reduce((a, b) => a + b, 0) / pool.length;
+      }
+      const totalMonthsTracked = firstTxMs ? Math.max(monthsSet.size, Math.ceil(walletAgeDays / 30)) : 0;
+
+      // 4-Pillar Score (0–100)
+      const consScore = Math.min(30, Math.round(
+        Math.min(12, (daysSet.size / 30) * 12) +
+        Math.min(10, (monthsSet.size / 6) * 10) +
+        (daysSinceLast <= 7 ? 8 : daysSinceLast <= 21 ? 4 : 0)
+      ));
+      const activeCatCount = Object.values(categories).filter(c => c.txns > 0).length;
+      const divScore = Math.min(25, Math.round(
+        Math.min(12, (uniqueDest.size / 20) * 12) +
+        Math.min(8, (activeCatCount / 4) * 8) +
+        Math.min(5, deploys * 2.5)
+      ));
+      const volScore = Math.min(25, Math.round(
+        Math.min(15, (Math.log10(totalCombinedVolUsd + 1) / 4.2) * 15) +
+        Math.min(10, (Math.log10(balanceUsd + 1) / 3) * 10)
+      ));
+      const successRate = totalTx > 0 ? successCount / totalTx : 0;
+      const gasScore = totalTx > 0 ? Math.min(20, Math.round(successRate * 16 + (gasUsd < totalCombinedVolUsd * 0.1 + 5 ? 4 : 1))) : 0;
+      const score = totalTx > 0 ? Math.min(100, consScore + divScore + volScore + gasScore) : 0;
+
+      // Benchmark-Based Estimated Top %
+      const b = chain.bench;
+      const benchRatio = (
+        Math.min(2, totalTx / b.tx) * 0.35 +
+        Math.min(2, daysSet.size / b.days) * 0.30 +
+        Math.min(2, (balanceUsd + totalCombinedVolUsd * 0.05) / b.bal) * 0.20 +
+        Math.min(2, deploys / b.deploys) * 0.15
+      );
+      const topPct = totalTx > 0 ? Math.max(0.05, Math.min(95, Number((50 * Math.exp(-2.6 * benchRatio)).toFixed(2)))) : 99;
+
+      // Self-Audit Risk Badges
+      const maxSingleDayTx = Math.max(0, ...Object.values(dailyCounts));
+      const auditBadges = [];
+      if (totalTx === 0) {
+        auditBadges.push({ label: 'No Transactions Found on Chain', tone: 'neutral' });
+      } else {
+        if (monthsSet.size >= 3) auditBadges.push({ label: 'Consistent Multi-Month', tone: 'good' });
+        if (daysSinceLast <= 7) auditBadges.push({ label: 'Active This Week', tone: 'good' });
+        if (daysSinceLast > 14) auditBadges.push({ label: `Inactive > ${daysSinceLast} Days`, tone: 'warn' });
+        if (balanceUsd < 5) auditBadges.push({ label: 'Low Balance (< $5)', tone: 'warn' });
+        if (totalTx >= 10 && maxSingleDayTx / totalTx > 0.7) {
+          auditBadges.push({ label: 'Single-Day Burst (>70% txns in 1 day)', tone: 'danger' });
+        }
+        if (deploys > 0) auditBadges.push({ label: `${deploys} Contract${deploys > 1 ? 's' : ''} Deployed`, tone: 'good' });
+      }
+
+      return {
+        chainId: chain.id,
+        chainName: chain.name,
+        symbol: chain.symbol,
+        totalTx,
+        uniqueDest: uniqueDest.size,
+        deploys,
+        balanceNative,
+        balanceUsd,
+        volumeNative,
+        volumeUsd,
+        erc20VolumeUsd,
+        stableTokenCount,
+        totalVolUsd: totalCombinedVolUsd,
+        gasUsd,
+        gasSuccessUsd,
+        gasFailedUsd,
+        successCount,
+        failedCount,
+        walletAgeDays,
+        firstTxMs,
+        lastTxMs,
+        activeDays: daysSet.size,
+        activeWeeks: weeksSet.size,
+        activeMonths: monthsSet.size,
+        totalMonthsTracked,
+        avgMonthlySpend,
+        suggestedBudget: avgMonthlySpend * 1.1,
+        score,
+        pillars: { consScore, divScore, volScore, gasScore },
+        topPct,
+        protocols: { swapCount, stakeCount, lendCount, bridgeCount },
+        firstIncomingTx,
+        auditBadges,
+        categories,
+        nftMethods: Object.values(nftMethods).sort((a, b) => b.totalUsd - a.totalUsd),
+        monthlyArr,
+        dailyCounts
+      };
+    }
+
+    function aggregateAllChainsAnalytics(address, chainCacheMap) {
+      const perChain = {};
+      const activeList = [];
+
+      for (const c of CHAINS) {
+        const metrics = computeChainAnalytics(c, address, chainCacheMap[c.id]);
+        perChain[c.id] = metrics;
+        if (metrics.totalTx > 0 || metrics.balanceUsd > 0) {
+          activeList.push(metrics);
+        }
+      }
+
+      if (activeList.length === 0) {
+        return { overall: computeChainAnalytics(CHAINS[0], address, null), perChain };
+      }
+
+      const mergedCategories = {
+        'Swaps/DEX': { txns: 0, native: 0, usd: 0, color: '#0284c7', icon: '🔄' },
+        'DeFi/Protocol': { txns: 0, native: 0, usd: 0, color: '#7c3aed', icon: '🏦' },
+        'Bridging': { txns: 0, native: 0, usd: 0, color: '#0891b2', icon: '🌉' },
+        'NFT Minting': { txns: 0, native: 0, usd: 0, color: '#ea580c', icon: '🖼️' },
+        'Gaming': { txns: 0, native: 0, usd: 0, color: '#d97706', icon: '🎮' },
+        'Transfers': { txns: 0, native: 0, usd: 0, color: '#059669', icon: '📤' },
+        'Other': { txns: 0, native: 0, usd: 0, color: '#64748b', icon: '📦' }
+      };
+      const mergedNft = {};
+      const mergedMonthly = {};
+      const mergedDaily = {};
+
+      let totalTx = 0, uniqueDest = 0, deploys = 0, balanceUsd = 0, volumeUsd = 0, erc20VolumeUsd = 0, stableTokenCount = 0;
+      let gasUsd = 0, gasSuccessUsd = 0, gasFailedUsd = 0, successCount = 0, failedCount = 0;
+      let firstTxMs = null, lastTxMs = null, firstIncomingTx = null;
+      let swapCount = 0, stakeCount = 0, lendCount = 0, bridgeCount = 0;
+      let scoreSum = 0, consSum = 0, divSum = 0, volSum = 0, gasSum = 0, topPctSum = 0;
+
+      for (const m of activeList) {
+        totalTx += m.totalTx;
+        uniqueDest += m.uniqueDest;
+        deploys += m.deploys;
+        balanceUsd += m.balanceUsd;
+        volumeUsd += m.volumeUsd;
+        erc20VolumeUsd += m.erc20VolumeUsd;
+        stableTokenCount += m.stableTokenCount;
+        gasUsd += m.gasUsd;
+        gasSuccessUsd += m.gasSuccessUsd;
+        gasFailedUsd += m.gasFailedUsd;
+        successCount += m.successCount;
+        failedCount += m.failedCount;
+        swapCount += m.protocols.swapCount;
+        stakeCount += m.protocols.stakeCount;
+        lendCount += m.protocols.lendCount;
+        bridgeCount += m.protocols.bridgeCount;
+
+        if (m.firstTxMs && (!firstTxMs || m.firstTxMs < firstTxMs)) firstTxMs = m.firstTxMs;
+        if (m.lastTxMs && (!lastTxMs || m.lastTxMs > lastTxMs)) lastTxMs = m.lastTxMs;
+        if (m.firstIncomingTx && (!firstIncomingTx || m.firstIncomingTx.timestamp < firstIncomingTx.timestamp)) {
+          firstIncomingTx = m.firstIncomingTx;
+        }
+
+        scoreSum += m.score;
+        consSum += m.pillars.consScore;
+        divSum += m.pillars.divScore;
+        volSum += m.pillars.volScore;
+        gasSum += m.pillars.gasScore;
+        topPctSum += m.topPct;
+
+        for (const k of Object.keys(mergedCategories)) {
+          mergedCategories[k].txns += m.categories[k].txns;
+          mergedCategories[k].usd += m.categories[k].usd;
+        }
+        for (const n of m.nftMethods) {
+          if (!mergedNft[n.method]) mergedNft[n.method] = { ...n };
+          else {
+            mergedNft[n.method].txns += n.txns;
+            mergedNft[n.method].totalUsd += n.totalUsd;
+          }
+        }
+        for (const row of m.monthlyArr) {
+          if (!mergedMonthly[row.month]) mergedMonthly[row.month] = { month: row.month, price: row.price, txns: 0, native: 0, usd: 0 };
+          mergedMonthly[row.month].txns += row.txns;
+          mergedMonthly[row.month].usd += row.usd;
+        }
+        for (const [dk, cnt] of Object.entries(m.dailyCounts)) {
+          mergedDaily[dk] = (mergedDaily[dk] || 0) + cnt;
+        }
+      }
+
+      const daysArr = Object.keys(mergedDaily);
+      const weeksSet = new Set(daysArr.map(d => getISOWeekKey(new Date(d))));
+      const monthsSet = new Set(daysArr.map(d => d.slice(0, 7)));
+      const walletAgeDays = firstTxMs ? Math.max(1, Math.floor((Date.now() - firstTxMs) / 86400000)) : 0;
+      const daysSinceLast = lastTxMs ? Math.floor((Date.now() - lastTxMs) / 86400000) : 9999;
+
+      const monthlyArr = Object.values(mergedMonthly).sort((a, b) => a.month.localeCompare(b.month));
+      const positiveSpends = monthlyArr.map(x => x.usd).filter(v => v > 0);
+      const avgMonthlySpend = positiveSpends.length > 0 ? positiveSpends.reduce((a, b) => a + b, 0) / positiveSpends.length : 0;
+
+      const overallScore = Math.min(100, Math.round(scoreSum / activeList.length) + Math.min(8, (activeList.length - 1) * 2));
+      const auditBadges = [
+        { label: `Active on ${activeList.length} / 8 Chains`, tone: 'good' },
+        monthsSet.size >= 3 ? { label: 'Consistent Multi-Month', tone: 'good' } : null,
+        daysSinceLast <= 7 ? { label: 'Active This Week', tone: 'good' } : { label: `Inactive > ${daysSinceLast} Days`, tone: 'warn' },
+        balanceUsd < 5 ? { label: 'Low Balance (< $5)', tone: 'warn' } : null
+      ].filter(Boolean);
+
+      return {
+        overall: {
+          chainId: 'all',
+          chainName: 'All 8 Chains (Overall)',
+          symbol: 'USD',
+          totalTx,
+          uniqueDest,
+          deploys,
+          balanceNative: balanceUsd,
+          balanceUsd,
+          volumeNative: volumeUsd,
+          volumeUsd,
+          erc20VolumeUsd,
+          stableTokenCount,
+          totalVolUsd: volumeUsd + erc20VolumeUsd,
+          gasUsd,
+          gasSuccessUsd,
+          gasFailedUsd,
+          successCount,
+          failedCount,
+          walletAgeDays,
+          firstTxMs,
+          lastTxMs,
+          activeDays: daysArr.length,
+          activeWeeks: weeksSet.size,
+          activeMonths: monthsSet.size,
+          totalMonthsTracked: Math.max(monthsSet.size, Math.ceil(walletAgeDays / 30)),
+          avgMonthlySpend,
+          suggestedBudget: avgMonthlySpend * 1.1,
+          score: overallScore,
+          pillars: {
+            consScore: Math.round(consSum / activeList.length),
+            divScore: Math.round(divSum / activeList.length),
+            volScore: Math.round(volSum / activeList.length),
+            gasScore: Math.round(gasSum / activeList.length)
+          },
+          topPct: Number((topPctSum / activeList.length).toFixed(2)),
+          protocols: { swapCount, stakeCount, lendCount, bridgeCount },
+          firstIncomingTx,
+          auditBadges,
+          categories: mergedCategories,
+          nftMethods: Object.values(mergedNft).sort((a, b) => b.totalUsd - a.totalUsd),
+          monthlyArr,
+          dailyCounts: mergedDaily
+        },
+        perChain
+      };
+    }
+
+    // =========================================================================
+    // 8. SINGLE SEARCH EXECUTION & DASHBOARD RENDERING
+    // =========================================================================
+    async function handleSingleSearch(overrideAddress = null, overrideChainId = null) {
+      const rawInput = overrideAddress || document.getElementById('singleSearchInput').value;
+      const chainId = overrideChainId || document.getElementById('singleChainSelect').value;
+      document.getElementById('noticeBanner').classList.add('hidden');
+      stopRequested = false;
+
+      let resolved;
+      try {
+        resolved = await resolveAddressOrEns(rawInput);
+      } catch (err) {
+        showNotice(err.message);
+        return;
+      }
+
+      const { address, ensName } = resolved;
+      const lowerAddr = address.toLowerCase();
+      if (!appState.cache[lowerAddr]) {
+        appState.cache[lowerAddr] = { ensName, updatedAt: Date.now(), chains: {} };
+      } else if (ensName) {
+        appState.cache[lowerAddr].ensName = ensName;
+      }
+
+      const chainsToScan = chainId === 'all' ? CHAINS : [CHAINS.find(c => c.id === chainId)];
+      const errors = [];
+
+      for (let i = 0; i < chainsToScan.length && !stopRequested; i++) {
+        const c = chainsToScan[i];
+        updateProgressUI(
+          `Scanning ${c.name} (${i + 1}/${chainsToScan.length})...`,
+          `Fetching full transaction history for ${maskAddress(address)}`,
+          Math.round(((i + 0.2) / chainsToScan.length) * 100)
+        );
+        try {
+          const data = await fetchChainDataFull(c, address);
+          appState.cache[lowerAddr].chains[c.id] = {
+            fetchedAt: Date.now(),
+            ...data
+          };
+          appState.cache[lowerAddr].updatedAt = Date.now();
+        } catch (e) {
+          errors.push(`${c.name}: ${e.message}`);
+        }
+      }
+
+      hideProgressUI();
+      saveAppState();
+
+      if (errors.length > 0) {
+        showNotice(`Partial notice — ${errors.join(' | ')}`);
+      }
+
+      renderSingleDashboard(address, appState.cache[lowerAddr].ensName || ensName, chainId);
+    }
+
+    function renderSingleDashboard(address, ensName, chainId) {
+      const lowerAddr = address.toLowerCase();
+      const cacheEntry = appState.cache[lowerAddr] || { chains: {} };
+
+      let metrics;
+      let perChainMetrics = {};
+      if (chainId === 'all') {
+        const agg = aggregateAllChainsAnalytics(address, cacheEntry.chains);
+        metrics = agg.overall;
+        perChainMetrics = agg.perChain;
+      } else {
+        const chainObj = CHAINS.find(c => c.id === chainId) || CHAINS[0];
+        metrics = computeChainAnalytics(chainObj, address, cacheEntry.chains[chainId]);
+      }
+
+      currentSession = {
+        address,
+        ensName,
+        chainId,
+        masked: true,
+        metrics,
+        perChainMetrics,
+        manualOfficialScore: currentSession.manualOfficialScore || 0
+      };
+
+      document.getElementById('singleIdleState').classList.add('hidden');
+      document.getElementById('singleResultsWrap').classList.remove('hidden');
+
+      // 1. Wallet Banner
+      document.getElementById('resChainBadge').textContent = metrics.chainName;
+      const ensEl = document.getElementById('resEnsBadge');
+      if (ensName) {
+        ensEl.textContent = ensName;
+        ensEl.classList.remove('hidden');
+      } else {
+        ensEl.classList.add('hidden');
+      }
+      document.getElementById('resCachedBadge').textContent = `Scanned ${formatRelativeTime(cacheEntry.updatedAt)}`;
+      updateAddressBannerDisplay();
+
+      // 2. Hero Score & Benchmark Percentile
+      const gm = getGradeMeta(metrics.score);
+      const circumference = 2 * Math.PI * 50;
+      const dashLen = (metrics.score / 100) * circumference;
+      const ringEl = document.getElementById('heroScoreRing');
+      ringEl.setAttribute('stroke-dasharray', `${dashLen.toFixed(1)} ${circumference.toFixed(1)}`);
+      ringEl.setAttribute('stroke', gm.color);
+
+      document.getElementById('heroScoreValue').textContent = metrics.score;
+      document.getElementById('heroScoreGrade').textContent = `Grade ${gm.grade}`;
+      document.getElementById('heroScoreTitle').textContent = chainId === 'all'
+        ? 'Overall Multi-Chain Activity Score (0–100)'
+        : `${metrics.chainName} Activity Score (0–100)`;
+      document.getElementById('heroScoreVerdict').textContent = gm.label;
+
+      document.getElementById('pillarCons').textContent = `${metrics.pillars.consScore} / 30`;
+      document.getElementById('pillarDiv').textContent = `${metrics.pillars.divScore} / 25`;
+      document.getElementById('pillarVol').textContent = `${metrics.pillars.volScore} / 25`;
+      document.getElementById('pillarGas').textContent = `${metrics.pillars.gasScore} / 20`;
+
+      // Per-chain mini score strip when All 8 Chains is active
+      const miniStrip = document.getElementById('allChainsMiniStrip');
+      if (chainId === 'all') {
+        miniStrip.classList.remove('hidden');
+        document.getElementById('allChainsMiniGrid').innerHTML = CHAINS.map(c => {
+          const cm = perChainMetrics[c.id];
+          const sc = cm ? cm.score : 0;
+          const cg = getGradeMeta(sc);
+          return `
+            <button onclick="inspectSpecificChain('${c.id}')" class="cp-card-sub hover:border-[var(--accent-sky)] rounded-xl p-2.5 text-left transition cursor-pointer">
+              <div class="text-[11px] font-bold text-[var(--text-main)] truncate">${c.name}</div>
+              <div class="flex items-center justify-between mt-1 font-mono-code text-xs">
+                <strong style="color:${cg.color}">${sc}</strong>
+                <span class="text-[10px] text-[var(--text-muted)]">${cm ? cm.totalTx : 0} tx</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+      } else {
+        miniStrip.classList.add('hidden');
+      }
+
+      document.getElementById('heroTopPct').textContent = metrics.totalTx > 0 ? `Top ${metrics.topPct}%` : 'Unranked';
+
+      // 3. Activity Profile Card
+      document.getElementById('statLastActivity').textContent = formatRelativeTime(metrics.lastTxMs);
+      document.getElementById('statLastActivityDate').textContent = metrics.lastTxMs
+        ? new Date(metrics.lastTxMs).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+        : '--';
+      document.getElementById('statWalletAge').textContent = `${metrics.walletAgeDays.toLocaleString()} days`;
+      document.getElementById('statFirstTxDate').textContent = metrics.firstTxMs
+        ? `Since ${new Date(metrics.firstTxMs).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`
+        : 'Since --';
+      document.getElementById('statActiveDays').textContent = metrics.activeDays.toLocaleString();
+      document.getElementById('statActiveWeeks').textContent = metrics.activeWeeks.toLocaleString();
+      document.getElementById('statActiveMonths').textContent = metrics.activeMonths.toLocaleString();
+
+      // 4. On-Chain & Volume Stats
+      document.getElementById('statInteractions').textContent = metrics.totalTx.toLocaleString();
+      document.getElementById('statInteractionsSub').textContent = `${metrics.successCount.toLocaleString()} ok • ${metrics.failedCount.toLocaleString()} failed`;
+      document.getElementById('statUniqueDest').textContent = metrics.uniqueDest.toLocaleString();
+      document.getElementById('statNativeBalUsd').textContent = formatUsd(metrics.balanceUsd);
+      document.getElementById('statNativeBalToken').textContent = chainId === 'all'
+        ? 'Across 8 networks'
+        : `${metrics.balanceNative.toFixed(4)} ${metrics.symbol}`;
+      document.getElementById('statNativeVolUsd').textContent = formatUsd(metrics.volumeUsd);
+      document.getElementById('statNativeVolToken').textContent = chainId === 'all'
+        ? 'Combined native transfers'
+        : `${metrics.volumeNative.toFixed(4)} ${metrics.symbol}`;
+      document.getElementById('statErc20VolUsd').textContent = formatUsd(metrics.erc20VolumeUsd);
+      document.getElementById('statErc20Sub').textContent = `${metrics.stableTokenCount} USDC/USDT/WETH transfers`;
+      document.getElementById('statDeploys').textContent = metrics.deploys.toLocaleString();
+
+      // 5. Protocol Activity Row
+      setProtocolCard('Swap', metrics.protocols.swapCount);
+      setProtocolCard('Stake', metrics.protocols.stakeCount);
+      setProtocolCard('Lend', metrics.protocols.lendCount);
+      setProtocolCard('Bridge', metrics.protocols.bridgeCount);
+
+      // 6. First Funder & Self-Audit Badges
+      const ffMain = document.getElementById('firstFunderMain');
+      const ffSub = document.getElementById('firstFunderSub');
+      if (metrics.firstIncomingTx) {
+        const ff = metrics.firstIncomingTx;
+        ffMain.innerHTML = `
+          <span>${maskAddress(ff.from)}</span>
+          <button onclick="copyToClipboard('${ff.from}')" class="p-1 rounded cp-card-sub text-[var(--text-muted)] hover:text-[var(--accent-sky)] cursor-pointer" title="Copy Funder Address">
+            <i data-lucide="copy" class="w-3 h-3"></i>
+          </button>
+        `;
+        ffSub.textContent = `${ff.value.toFixed(4)} ${ff.symbol} received on ${new Date(ff.timestamp).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
+      } else {
+        ffMain.textContent = 'No incoming funding transfer found';
+        ffSub.textContent = '--';
+      }
+
+      document.getElementById('auditBadgesWrap').innerHTML = metrics.auditBadges.map(b => {
+        let cls = 'cp-card-sub text-[var(--text-sub)]';
+        if (b.tone === 'good') cls = 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30';
+        if (b.tone === 'warn') cls = 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30';
+        if (b.tone === 'danger') cls = 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30';
+        return `<span class="font-mono-code text-[11px] font-semibold px-3 py-1 rounded-full ${cls}">${b.label}</span>`;
+      }).join('');
+
+      // 7. Render Collapsible Deep Analytics Content
+      renderDeepDetailsSection(metrics);
+      lucide.createIcons();
+    }
+
+    function setProtocolCard(key, count) {
+      const badge = document.getElementById(`proto${key}Badge`);
+      const val = document.getElementById(`proto${key}Count`);
+      val.textContent = `${count.toLocaleString()} txns`;
+      if (count > 0) {
+        badge.textContent = 'Active';
+        badge.className = 'font-mono-code text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600';
+      } else {
+        badge.textContent = 'Inactive';
+        badge.className = 'font-mono-code text-[10px] font-bold px-2.5 py-0.5 rounded-full cp-card-sub text-[var(--text-muted)]';
+      }
+    }
+
+    function inspectSpecificChain(targetChainId) {
+      document.getElementById('singleChainSelect').value = targetChainId;
+      renderSingleDashboard(currentSession.address, currentSession.ensName, targetChainId);
+    }
+
+    function toggleAddressMask() {
+      currentSession.masked = !currentSession.masked;
+      updateAddressBannerDisplay();
+    }
+
+    function updateAddressBannerDisplay() {
+      const el = document.getElementById('resAddressText');
+      const eye = document.getElementById('maskEyeIcon');
+      el.textContent = currentSession.masked ? maskAddress(currentSession.address) : currentSession.address;
+      if (eye) {
+        eye.setAttribute('data-lucide', currentSession.masked ? 'eye' : 'eye-off');
+        lucide.createIcons();
+      }
+    }
+
+    function copyCurrentAddress() {
+      if (currentSession.address) copyToClipboard(currentSession.address);
+    }
+
+    // =========================================================================
+    // 9. COLLAPSIBLE DEEP ANALYTICS RENDERING
+    // =========================================================================
+    function toggleFullDetails() {
+      const sec = document.getElementById('fullDetailsSection');
+      const title = document.getElementById('toggleDetailsTitle');
+      const chev = document.getElementById('toggleDetailsChevron');
+      const isHidden = sec.classList.contains('hidden');
+
+      sec.classList.toggle('hidden', !isHidden);
+      title.textContent = isHidden
+        ? 'Hide Full Details (Categories, NFTs, Monthly & Gas)'
+        : 'Show Full Details (Categories, NFTs, Monthly & Gas)';
+      chev.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+
+    function onManualScoreSlide(val) {
+      const num = Number(val) || 0;
+      currentSession.manualOfficialScore = num;
+      document.getElementById('manualScoreVal').textContent = `${num} / 100`;
+
+      const onchain = currentSession.metrics ? currentSession.metrics.score : 0;
+      const composite = Math.round(onchain * 0.45 + num * 0.55);
+      document.getElementById('compositeScoreSub').textContent = `Composite: ${composite}/100`;
+
+      let tierLabel = 'Tier 4 — Base Participant';
+      if (composite >= 85) tierLabel = 'Tier 1 — Top Allocation';
+      else if (composite >= 70) tierLabel = 'Tier 2 — High Allocation';
+      else if (composite >= 50) tierLabel = 'Tier 3 — Mid Allocation';
+      document.getElementById('compositeTierText').textContent = tierLabel;
+    }
+
+    function renderDeepDetailsSection(m) {
+      onManualScoreSlide(document.getElementById('manualScoreInput').value);
+
+      // Monthly Budget Summary
+      document.getElementById('detAvgMonthly').textContent = formatUsd(m.avgMonthlySpend);
+      document.getElementById('detSuggestedBudget').textContent = formatUsd(m.suggestedBudget);
+      document.getElementById('detActiveMonthsRatio').textContent = `${m.activeMonths} / ${m.totalMonthsTracked}`;
+
+      // Spend by Category
+      const catList = Object.entries(m.categories).sort((a, b) => b[1].usd - a[1].usd);
+      const denom = Math.max(0.0001, m.volumeUsd);
+      document.getElementById('detCategoryBody').innerHTML = catList.map(([name, c]) => {
+        const pct = m.volumeUsd > 0 ? (c.usd / denom) * 100 : 0;
+        return `
+          <tr>
+            <td class="py-3 px-4 font-sans font-semibold text-[var(--text-main)]">${c.icon} ${name}</td>
+            <td class="py-3 px-3 text-right text-[var(--text-muted)]">${c.txns.toLocaleString()}</td>
+            <td class="py-3 px-3 text-right text-[var(--text-sub)]">${m.chainId === 'all' ? '--' : c.native.toFixed(4)}</td>
+            <td class="py-3 px-3 text-right font-bold" style="color: var(--accent-emerald);">${formatUsd(c.usd)}</td>
+            <td class="py-3 px-4">
+              <div class="flex items-center gap-2">
+                <div class="flex-1 h-1.5 rounded-full overflow-hidden" style="background: var(--bg-card-sub);">
+                  <div class="h-full rounded-full" style="width:${Math.min(100, pct)}%;background:${c.color};"></div>
+                </div>
+                <span class="text-[10px] text-[var(--text-muted)] w-9 text-right">${pct.toFixed(0)}%</span>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // NFT Log
+      const nftBody = document.getElementById('detNftBody');
+      if (m.nftMethods.length === 0) {
+        nftBody.innerHTML = `<tr><td colspan="5" class="py-8 text-center font-sans text-[var(--text-muted)]">No NFT minting methods detected.</td></tr>`;
+      } else {
+        nftBody.innerHTML = m.nftMethods.map(n => `
+          <tr>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded cp-card-sub font-bold" style="color: var(--accent-orange);">${n.method}</span></td>
+            <td class="py-3 px-3 text-right text-[var(--text-sub)]">${n.txns}</td>
+            <td class="py-3 px-3 text-right text-[var(--text-muted)]">${m.chainId === 'all' ? '--' : n.valNative.toFixed(4)}</td>
+            <td class="py-3 px-3 text-right text-[var(--text-muted)]">${m.chainId === 'all' ? '--' : n.gasNative.toFixed(5)}</td>
+            <td class="py-3 px-4 text-right font-bold" style="color: var(--accent-orange);">${formatUsd(n.totalUsd)}</td>
+          </tr>
+        `).join('');
+      }
+
+      // Monthly Breakdown
+      const monBody = document.getElementById('detMonthlyBody');
+      if (m.monthlyArr.length === 0) {
+        monBody.innerHTML = `<tr><td colspan="7" class="py-8 text-center font-sans text-[var(--text-muted)]">No monthly transaction history recorded.</td></tr>`;
+      } else {
+        const maxMon = Math.max(0.01, ...m.monthlyArr.map(r => r.usd));
+        monBody.innerHTML = m.monthlyArr.map(r => {
+          const share = m.volumeUsd > 0 ? (r.usd / m.volumeUsd) * 100 : 0;
+          return `
+            <tr>
+              <td class="py-3 px-4 font-bold" style="color: var(--accent-amber);">${r.month}</td>
+              <td class="py-3 px-3 text-right text-[var(--text-muted)]">$${r.price.toLocaleString()}</td>
+              <td class="py-3 px-3 text-right text-[var(--text-sub)]">${r.txns.toLocaleString()}</td>
+              <td class="py-3 px-3 text-right text-[var(--text-muted)]">${m.chainId === 'all' ? '--' : r.native.toFixed(4)}</td>
+              <td class="py-3 px-3 text-right font-bold" style="color: var(--accent-emerald);">${formatUsd(r.usd)}</td>
+              <td class="py-3 px-3 text-right text-[var(--text-muted)]">${share.toFixed(1)}%</td>
+              <td class="py-3 px-4">
+                <div class="h-1.5 rounded-full overflow-hidden" style="background: var(--bg-card-sub);">
+                  <div class="h-full rounded-full" style="width:${(r.usd / maxMon) * 100}%;background: var(--accent-sky);"></div>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // Gas Analysis
+      document.getElementById('detGasSuccess').textContent = formatUsd(m.gasSuccessUsd);
+      document.getElementById('detGasSuccessSub').textContent = `${m.successCount.toLocaleString()} successful transactions`;
+      document.getElementById('detGasFailed').textContent = formatUsd(m.gasFailedUsd);
+      document.getElementById('detGasFailedSub').textContent = `${m.failedCount.toLocaleString()} failed transactions`;
+      const gasRatio = m.totalVolUsd > 0 ? (m.gasUsd / (m.totalVolUsd + m.gasUsd)) * 100 : 0;
+      document.getElementById('detGasPct').textContent = `${gasRatio.toFixed(2)}%`;
+
+      // 6-Month Activity Heatmap (Last 180 Days)
+      const grid = document.getElementById('detHeatmapGrid');
+      const hover = document.getElementById('detHeatmapHover');
+      const now = new Date();
+      let cellsHtml = '';
+      for (let i = 179; i >= 0; i--) {
+        const d = new Date(now);
+        d.setDate(now.getDate() - i);
+        const dayStr = d.toISOString().slice(0, 10);
+        const cnt = m.dailyCounts[dayStr] || 0;
+        let bg = 'var(--hm-0)';
+        if (cnt >= 10) bg = 'var(--hm-4)';
+        else if (cnt >= 5) bg = 'var(--hm-3)';
+        else if (cnt >= 2) bg = 'var(--hm-2)';
+        else if (cnt >= 1) bg = 'var(--hm-1)';
+        cellsHtml += `<div class="hm-cell w-3.5 h-3.5 rounded-[3px] cursor-pointer" style="background:${bg};" data-date="${dayStr}" data-cnt="${cnt}"></div>`;
+      }
+      grid.innerHTML = cellsHtml;
+      grid.querySelectorAll('.hm-cell').forEach(cell => {
+        cell.addEventListener('mouseenter', () => {
+          hover.textContent = `${cell.dataset.date}: ${cell.dataset.cnt} transaction${cell.dataset.cnt === '1' ? '' : 's'}`;
+        });
+      });
+    }
+
+    // =========================================================================
+    // 10. PRIVACY-SAFE PNG SHARE CARD & X SHARE INTENT
+    // =========================================================================
+    function downloadShareCardPNG() {
+      const m = currentSession.metrics;
+      if (!m) return;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 1200;
+      canvas.height = 675;
+      const ctx = canvas.getContext('2d');
+
+      const isDark = (document.documentElement.getAttribute('data-theme') || 'light') === 'dark';
+      const gm = getGradeMeta(m.score);
+
+      // Background
+      const bgGrad = ctx.createLinearGradient(0, 0, 1200, 675);
+      if (isDark) {
+        bgGrad.addColorStop(0, '#080810');
+        bgGrad.addColorStop(1, '#111827');
+      } else {
+        bgGrad.addColorStop(0, '#f8fafc');
+        bgGrad.addColorStop(1, '#e0f2fe');
+      }
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, 1200, 675);
+
+      // Outer Card Container
+      ctx.fillStyle = isDark ? '#0f0f1a' : '#ffffff';
+      ctx.strokeStyle = isDark ? '#1e1e32' : '#cbd5e1';
+      ctx.lineWidth = 2;
+      roundRect(ctx, 40, 36, 1120, 603, 24, true, true);
+
+      // Header Row
+      ctx.fillStyle = '#0284c7';
+      roundRect(ctx, 80, 74, 44, 44, 12, true, false);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 22px Inter, sans-serif';
+      ctx.fillText('CP', 90, 103);
+
+      ctx.fillStyle = isDark ? '#f1f5f9' : '#0f172a';
+      ctx.font = '800 30px Inter, sans-serif';
+      ctx.fillText('ChainPulse', 140, 106);
+
+      // Chain Pill
+      ctx.fillStyle = isDark ? 'rgba(56,189,248,0.16)' : '#e0f2fe';
+      roundRect(ctx, 325, 76, 260, 40, 10, true, false);
+      ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
+      ctx.font = 'bold 17px JetBrains Mono, monospace';
+      ctx.fillText(m.chainName.toUpperCase(), 345, 102);
+
+      // Masked Address (Strictly Masked)
+      const maskedStr = maskAddress(currentSession.address);
+      ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
+      ctx.font = '600 20px JetBrains Mono, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(maskedStr, 1115, 103);
+      ctx.textAlign = 'left';
+
+      // Score Ring (Left)
+      const cx = 230, cy = 325, radius = 105;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.strokeStyle = isDark ? '#1e1e32' : '#e2e8f0';
+      ctx.lineWidth = 18;
+      ctx.stroke();
+
+      const endAngle = -Math.PI / 2 + (m.score / 100) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, -Math.PI / 2, endAngle);
+      ctx.strokeStyle = gm.color;
+      ctx.lineWidth = 18;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = isDark ? '#f1f5f9' : '#0f172a';
+      ctx.font = '800 62px Inter, sans-serif';
+      ctx.fillText(String(m.score), cx, cy + 14);
+      ctx.fillStyle = gm.color;
+      ctx.font = 'bold 20px JetBrains Mono, monospace';
+      ctx.fillText(`GRADE ${gm.grade}`, cx, cy + 48);
+      ctx.textAlign = 'left';
+
+      // Right 2x2 Metrics Grid
+      const cards = [
+        { label: 'ESTIMATED STANDING', value: m.totalTx > 0 ? `Top ${m.topPct}%` : 'Unranked', color: '#0284c7' },
+        { label: 'OBSERVED ACTIVE DAYS', value: `${m.activeDays} Days`, color: '#059669' },
+        { label: 'TOTAL INTERACTIONS', value: m.totalTx.toLocaleString(), color: isDark ? '#f1f5f9' : '#0f172a' },
+        { label: 'TOTAL OBSERVED VOLUME', value: formatUsd(m.totalVolUsd), color: '#7c3aed' }
+      ];
+
+      cards.forEach((item, idx) => {
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        const bx = 415 + col * 360;
+        const by = 185 + row * 150;
+        ctx.fillStyle = isDark ? '#161626' : '#f8fafc';
+        ctx.strokeStyle = isDark ? '#25253d' : '#e2e8f0';
+        ctx.lineWidth = 1.5;
+        roundRect(ctx, bx, by, 340, 130, 16, true, true);
+
+        ctx.fillStyle = isDark ? '#8484a3' : '#64748b';
+        ctx.font = 'bold 13px JetBrains Mono, monospace';
+        ctx.fillText(item.label, bx + 24, by + 38);
+
+        ctx.fillStyle = item.color;
+        ctx.font = '800 38px Inter, sans-serif';
+        ctx.fillText(item.value, bx + 24, by + 94);
+      });
+
+      // Un-croppable Built-in Footer Bar Inside Card Frame
+      ctx.fillStyle = isDark ? '#161626' : '#f1f5f9';
+      roundRect(ctx, 41, 565, 1118, 73, 0, true, false);
+      ctx.strokeStyle = isDark ? '#1e1e32' : '#e2e8f0';
+      ctx.beginPath();
+      ctx.moveTo(41, 565);
+      ctx.lineTo(1159, 565);
+      ctx.stroke();
+
+      ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
+      ctx.font = 'bold 18px JetBrains Mono, monospace';
+      ctx.fillText('Built by GabuP · @gabup77', 80, 608);
+
+      ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
+      ctx.textAlign = 'right';
+      ctx.fillText('ChainPulse Multi-Chain Analyzer', 1115, 608);
+      ctx.textAlign = 'left';
+
+      // Trigger PNG Download
+      const link = document.createElement('a');
+      link.download = `ChainPulse_${m.chainId}_${maskedStr}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('Privacy-safe PNG Share Card downloaded');
+    }
+
+    function roundRect(ctx, x, y, width, height, radius, fill, stroke) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+      if (fill) ctx.fill();
+      if (stroke) ctx.stroke();
+    }
+
+    function postOnX() {
+      const m = currentSession.metrics;
+      if (!m) return;
+      const text = `My ${m.chainName} Wallet Activity Score is ${m.score}/100 (Est. Top ${m.topPct}%) with ${m.activeDays} active days! Checked on ChainPulse by @gabup77`;
+      const intentUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
+      window.open(intentUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    // =========================================================================
+    // 11. STANDALONE HTML & CSV EXPORTS
+    // =========================================================================
+    function triggerFileDownload(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportSingleCSV() {
+      const m = currentSession.metrics;
+      if (!m) return;
+      const rows = [
+        ['ChainPulse Report — Built by GabuP (@gabup77)'],
+        ['Address', currentSession.address],
+        ['Network', m.chainName],
+        ['Activity Score', `${m.score}/100`],
+        ['Estimated Top %', `${m.topPct}%`],
+        ['Total Interactions', m.totalTx],
+        ['Unique Destinations', m.uniqueDest],
+        ['Active Days', m.activeDays],
+        ['Active Weeks', m.activeWeeks],
+        ['Active Months', m.activeMonths],
+        ['Native Balance USD', m.balanceUsd.toFixed(2)],
+        ['Native Volume USD', m.volumeUsd.toFixed(2)],
+        ['ERC20 Stablecoin Volume USD', m.erc20VolumeUsd.toFixed(2)],
+        ['Contract Deployments', m.deploys],
+        ['Total Gas USD', m.gasUsd.toFixed(4)],
+        [],
+        ['Month', 'Historical Price', 'Txns', 'USD Volume']
+      ];
+      for (const r of m.monthlyArr) {
+        rows.push([r.month, r.price, r.txns, r.usd.toFixed(2)]);
+      }
+      const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      triggerFileDownload(`ChainPulse_${m.chainId}_${maskAddress(currentSession.address)}.csv`, csv, 'text/csv;charset=utf-8;');
+      showToast('CSV report downloaded');
+    }
+
+    function exportSingleHTML() {
+      const m = currentSession.metrics;
+      if (!m) return;
+      const gm = getGradeMeta(m.score);
+      const maskedAddr = maskAddress(currentSession.address);
+
+      const catRows = Object.entries(m.categories).sort((a, b) => b[1].usd - a[1].usd).map(([k, c]) => {
+        const pct = m.volumeUsd > 0 ? ((c.usd / m.volumeUsd) * 100).toFixed(1) : '0.0';
+        return `<tr><td>${c.icon} ${k}</td><td>${c.txns}</td><td style="color:#059669;font-weight:700">${formatUsd(c.usd)}</td><td>${pct}%</td></tr>`;
+      }).join('');
+
+      const monRows = m.monthlyArr.map(r => `<tr><td><strong>${r.month}</strong></td><td>$${r.price}</td><td>${r.txns}</td><td style="color:#059669;font-weight:700">${formatUsd(r.usd)}</td></tr>`).join('');
+
+      const htmlDoc = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>ChainPulse Report — ${maskedAddr} (${m.chainName})</title>
+<style>
+body{background:#f8fafc;color:#0f172a;font-family:Inter,system-ui,sans-serif;padding:32px 20px;max-width:960px;margin:0 auto;line-height:1.5;}
+.header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:16px;margin-bottom:24px;}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:20px 0;}
+.card{background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:16px;}
+.muted{color:#64748b;font-size:12px;font-family:monospace;}
+table{width:100%;border-collapse:collapse;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;margin:12px 0 28px;font-family:monospace;}
+th,td{padding:10px 14px;border-bottom:1px solid #e2e8f0;text-align:left;font-size:12px;}
+th{background:#f1f5f9;color:#64748b;text-transform:uppercase;font-size:10px;}
+footer{margin-top:32px;padding-top:16px;border-top:1px solid #e2e8f0;font-size:12px;color:#64748b;display:flex;justify-content:space-between;}
+a{color:#0284c7;text-decoration:none;font-weight:700;}
+</style></head><body>
+<div class="header">
+  <div>
+    <div class="muted">${m.chainName} · On-Chain Wallet Activity Report</div>
+    <h1 style="margin:4px 0 0;font-size:24px;">${currentSession.address}</h1>
+  </div>
+  <div class="muted">Built by <a href="https://x.com/gabup77" target="_blank">GabuP (@gabup77)</a></div>
+</div>
+<div class="grid">
+  <div class="card"><div class="muted">Activity Score</div><div style="font-size:26px;font-weight:800;color:${gm.color}">${m.score}/100 (${gm.grade})</div></div>
+  <div class="card"><div class="muted">Benchmark Standing</div><div style="font-size:26px;font-weight:800;color:#0284c7">Top ${m.topPct}%</div></div>
+  <div class="card"><div class="muted">Interactions</div><div style="font-size:26px;font-weight:800">${m.totalTx.toLocaleString()}</div></div>
+  <div class="card"><div class="muted">Active Days / Mos</div><div style="font-size:26px;font-weight:800">${m.activeDays}d / ${m.activeMonths}m</div></div>
+  <div class="card"><div class="muted">Native + ERC20 Vol</div><div style="font-size:26px;font-weight:800;color:#059669">${formatUsd(m.totalVolUsd)}</div></div>
+  <div class="card"><div class="muted">Total Gas Spent</div><div style="font-size:26px;font-weight:800;color:#ea580c">${formatUsd(m.gasUsd)}</div></div>
+</div>
+<h3>Spend by Category</h3>
+<table><thead><tr><th>Category</th><th>Txns</th><th>USD</th><th>%</th></tr></thead><tbody>${catRows}</tbody></table>
+<h3>Monthly Breakdown (Actual Historical Prices)</h3>
+<table><thead><tr><th>Month</th><th>Price</th><th>Txns</th><th>USD</th></tr></thead><tbody>${monRows}</tbody></table>
+<footer>
+  <span>ChainPulse · Built by <a href="https://x.com/gabup77" target="_blank">GabuP (@gabup77)</a></span>
+  <span>Success Gas: ${formatUsd(m.gasSuccessUsd)} · Failed Gas: ${formatUsd(m.gasFailedUsd)}</span>
+</footer>
+</body></html>`;
+
+      triggerFileDownload(`ChainPulse_${m.chainId}_${maskedAddr}_report.html`, htmlDoc, 'text/html;charset=utf-8;');
+      showToast('Standalone HTML report downloaded');
+    }
+
+    // =========================================================================
+    // 12. BULK COMPARE ENGINE
+    // =========================================================================
+    async function runBulkCompare() {
+      const raw = document.getElementById('bulkInputTextarea').value;
+      const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+      if (lines.length === 0) {
+        showNotice('Paste at least one wallet address or ENS name in Bulk Compare.');
+        return;
+      }
+
+      const chainId = document.getElementById('bulkChainSelect').value;
+      stopRequested = false;
+      bulkResults = [];
+
+      for (let i = 0; i < lines.length && !stopRequested; i++) {
+        try {
+          const { address, ensName } = await resolveAddressOrEns(lines[i]);
+          const lower = address.toLowerCase();
+          if (!appState.cache[lower]) appState.cache[lower] = { ensName, updatedAt: Date.now(), chains: {} };
+
+          const chainsToScan = chainId === 'all' ? CHAINS : [CHAINS.find(c => c.id === chainId)];
+          for (const c of chainsToScan) {
+            if (stopRequested) break;
+            updateProgressUI(
+              `Bulk Scan (${i + 1}/${lines.length}): ${maskAddress(address)} on ${c.name}`,
+              `Scanning sequential wallet portfolio...`,
+              Math.round(((i + 0.5) / lines.length) * 100)
+            );
+            try {
+              const data = await fetchChainDataFull(c, address);
+              appState.cache[lower].chains[c.id] = { fetchedAt: Date.now(), ...data };
+              appState.cache[lower].updatedAt = Date.now();
+            } catch (e) {}
+          }
+
+          const metrics = chainId === 'all'
+            ? aggregateAllChainsAnalytics(address, appState.cache[lower].chains).overall
+            : computeChainAnalytics(CHAINS.find(c => c.id === chainId), address, appState.cache[lower].chains[chainId]);
+
+          bulkResults.push({ address, ensName, chainId, ...metrics });
+        } catch (err) {
+          console.warn('Skipped invalid line in bulk:', lines[i]);
+        }
+      }
+
+      hideProgressUI();
+      saveAppState();
+      renderBulkTable();
+      showToast(`Bulk compare complete (${bulkResults.length} wallets)`);
+    }
+
+    function sortBulk(key) {
+      if (bulkSortState.key === key) bulkSortState.dir = bulkSortState.dir === 'desc' ? 'asc' : 'desc';
+      else { bulkSortState.key = key; bulkSortState.dir = 'desc'; }
+      renderBulkTable();
+    }
+
+    function renderBulkTable() {
+      const card = document.getElementById('bulkResultsCard');
+      if (bulkResults.length === 0) {
+        card.classList.add('hidden');
+        return;
+      }
+      card.classList.remove('hidden');
+      document.getElementById('bulkResultCount').textContent = `${bulkResults.length} wallet(s)`;
+
+      const sorted = [...bulkResults].sort((a, b) => {
+        const av = a[bulkSortState.key] ?? 0;
+        const bv = b[bulkSortState.key] ?? 0;
+        if (typeof av === 'string') return bulkSortState.dir === 'asc' ? av.localeCompare(bv) : bv.localeCompare(av);
+        return bulkSortState.dir === 'asc' ? av - bv : bv - av;
+      });
+
+      document.getElementById('bulkTableBody').innerHTML = sorted.map(r => {
+        const gm = getGradeMeta(r.score);
+        return `
+          <tr class="hover:bg-[var(--bg-card-sub)] transition">
+            <td class="py-3 px-4 font-bold text-[var(--text-main)]">
+              ${r.ensName ? `<div>${r.ensName}</div>` : ''}
+              <span class="text-[var(--text-muted)]">${maskAddress(r.address)}</span>
+            </td>
+            <td class="py-3 px-3 text-center">
+              <span class="px-2.5 py-0.5 rounded-md font-bold text-white text-[11px]" style="background:${gm.color}">${r.score} (${gm.grade})</span>
+            </td>
+            <td class="py-3 px-3 text-center font-bold" style="color: var(--accent-sky);">${r.totalTx > 0 ? `Top ${r.topPct}%` : '--'}</td>
+            <td class="py-3 px-3 text-right font-bold text-[var(--text-main)]">${r.totalTx.toLocaleString()}</td>
+            <td class="py-3 px-3 text-center text-[var(--text-sub)]">${r.activeDays}d / ${r.activeMonths}m</td>
+            <td class="py-3 px-3 text-right font-bold" style="color: var(--accent-emerald);">${formatUsd(r.totalVolUsd)}</td>
+            <td class="py-3 px-3 text-right text-[var(--text-sub)]">${formatUsd(r.balanceUsd)}</td>
+            <td class="py-3 px-3 text-right" style="color: var(--accent-orange);">${formatUsd(r.gasUsd)}</td>
+            <td class="py-3 px-4 text-right">
+              <button onclick="openFromSaved('${r.address}', '${r.chainId}')" class="px-2.5 py-1 rounded-lg cp-card-sub hover:border-[var(--accent-sky)] font-bold text-[11px] cursor-pointer" style="color: var(--accent-sky);">
+                Open →
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const avgScore = Math.round(sorted.reduce((a, r) => a + r.score, 0) / sorted.length);
+      const sumTx = sorted.reduce((a, r) => a + r.totalTx, 0);
+      const sumVol = sorted.reduce((a, r) => a + r.totalVolUsd, 0);
+      const sumBal = sorted.reduce((a, r) => a + r.balanceUsd, 0);
+      const sumGas = sorted.reduce((a, r) => a + r.gasUsd, 0);
+
+      document.getElementById('bulkTableFoot').innerHTML = `
+        <tr>
+          <td class="py-3 px-4 text-[var(--text-main)]">TOTAL / AVG (${sorted.length})</td>
+          <td class="py-3 px-3 text-center text-[var(--text-main)]">Avg ${avgScore}</td>
+          <td class="py-3 px-3 text-center text-[var(--text-muted)]">--</td>
+          <td class="py-3 px-3 text-right text-[var(--text-main)]">${sumTx.toLocaleString()}</td>
+          <td class="py-3 px-3 text-center text-[var(--text-muted)]">--</td>
+          <td class="py-3 px-3 text-right" style="color: var(--accent-emerald);">${formatUsd(sumVol)}</td>
+          <td class="py-3 px-3 text-right text-[var(--text-main)]">${formatUsd(sumBal)}</td>
+          <td class="py-3 px-3 text-right" style="color: var(--accent-orange);">${formatUsd(sumGas)}</td>
+          <td></td>
+        </tr>
+      `;
+    }
+
+    function exportBulkCSV() {
+      if (bulkResults.length === 0) return showToast('Run a Bulk Compare scan first');
+      const rows = [['Address', 'ENS', 'Chain', 'Score', 'Est Top %', 'Txns', 'Active Days', 'Active Months', 'Total Vol USD', 'Balance USD', 'Gas USD']];
+      for (const r of bulkResults) {
+        rows.push([r.address, r.ensName || '', r.chainName, r.score, `${r.topPct}%`, r.totalTx, r.activeDays, r.activeMonths, r.totalVolUsd.toFixed(2), r.balanceUsd.toFixed(2), r.gasUsd.toFixed(4)]);
+      }
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      triggerFileDownload('ChainPulse_Bulk_Compare.csv', csv, 'text/csv;charset=utf-8;');
+      showToast('Bulk CSV downloaded');
+    }
+
+    // =========================================================================
+    // 13. SAVED WATCHLIST MANAGEMENT
+    // =========================================================================
+    function renderSavedWatchlist() {
+      const entries = Object.entries(appState.cache || {});
+      const empty = document.getElementById('savedEmptyState');
+      const grid = document.getElementById('savedGrid');
+
+      if (entries.length === 0) {
+        empty.classList.remove('hidden');
+        grid.innerHTML = '';
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = entries.map(([lowerAddr, entry]) => {
+        const agg = aggregateAllChainsAnalytics(lowerAddr, entry.chains || {});
+        const m = agg.overall;
+        const gm = getGradeMeta(m.score);
+        const scannedChains = Object.keys(entry.chains || {}).length;
+
+        return `
+          <div class="cp-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="font-mono-code text-sm font-bold text-[var(--text-main)]">${entry.ensName || maskAddress(lowerAddr)}</div>
+                <div class="font-mono-code text-[11px] text-[var(--text-muted)] mt-0.5">${scannedChains} chain(s) cached • ${formatRelativeTime(entry.updatedAt)}</div>
+              </div>
+              <span class="font-mono-code text-xs font-bold px-2.5 py-1 rounded-lg text-white" style="background:${gm.color}">${m.score} (${gm.grade})</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 font-mono-code text-xs cp-card-sub rounded-xl p-3">
+              <div>
+                <div class="text-[10px] text-[var(--text-muted)]">Txns</div>
+                <div class="font-bold text-[var(--text-main)]">${m.totalTx.toLocaleString()}</div>
+              </div>
+              <div>
+                <div class="text-[10px] text-[var(--text-muted)]">Days</div>
+                <div class="font-bold text-[var(--text-main)]">${m.activeDays}d</div>
+              </div>
+              <div>
+                <div class="text-[10px] text-[var(--text-muted)]">Volume</div>
+                <div class="font-bold" style="color: var(--accent-emerald);">${formatUsd(m.totalVolUsd)}</div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+              <button onclick="openFromSaved('${lowerAddr}', 'all')" class="flex-1 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition cursor-pointer">
+                View Dashboard
+              </button>
+              <button onclick="rescanFromSaved('${lowerAddr}')" class="p-2 rounded-xl cp-card-sub hover:border-[var(--accent-emerald)] text-[var(--text-sub)] transition cursor-pointer" title="Re-scan All Chains">
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              </button>
+              <button onclick="deleteFromSaved('${lowerAddr}')" class="p-2 rounded-xl cp-card-sub hover:border-rose-500 transition cursor-pointer" style="color: var(--accent-rose);" title="Delete">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function openFromSaved(address, chainId) {
+      switchMode('single');
+      document.getElementById('singleSearchInput').value = address;
+      document.getElementById('singleChainSelect').value = chainId;
+      const entry = appState.cache[address.toLowerCase()];
+      renderSingleDashboard(address, entry?.ensName || '', chainId);
+    }
+
+    function rescanFromSaved(address) {
+      switchMode('single');
+      document.getElementById('singleSearchInput').value = address;
+      document.getElementById('singleChainSelect').value = 'all';
+      handleSingleSearch(address, 'all');
+    }
+
+    function deleteFromSaved(address) {
+      delete appState.cache[address.toLowerCase()];
+      saveAppState();
+      renderSavedWatchlist();
+      showToast('Removed from watchlist');
+    }
+
+    function clearSavedWatchlist() {
+      appState.cache = {};
+      saveAppState();
+      renderSavedWatchlist();
+      showToast('Watchlist cleared');
+    }
+
+    // =========================================================================
+    // 14. SETTINGS MODAL
+    // =========================================================================
+    function openSettingsModal() {
+      document.getElementById('settingsEtherscanKey').value = appState.settings.etherscanKey || '';
+      document.getElementById('settingsBlockscoutDepth').value = String(appState.settings.maxBlockscoutTxns || 15000);
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').classList.add('hidden');
+    }
+
+    function saveSettingsModal() {
+      appState.settings.etherscanKey = document.getElementById('settingsEtherscanKey').value.trim();
+      appState.settings.maxBlockscoutTxns = Number(document.getElementById('settingsBlockscoutDepth').value) || 15000;
+      saveAppState();
+      closeSettingsModal();
+      showToast('Settings saved');
+    }
+  </script>
+</body>
+</html>
