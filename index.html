@@ -635,6 +635,43 @@
       gap: 10px;
     }
 
+    /* Minted NFTs & Eco Badges Section */
+    .nft-kpi-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 960px) { .nft-kpi-4 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 480px) { .nft-kpi-4 { grid-template-columns: 1fr; } }
+
+    .nft-tab-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .nft-tab-btn {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nft-tab-btn:hover { border-color: var(--violet); color: var(--violet); }
+    .nft-tab-btn.active { background: var(--violet); color: #ffffff; border-color: var(--violet); }
+
+    .nft-table-scroll {
+      max-height: 360px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+    }
+
     /* Bottom Row: 5fr : 7fr Split */
     .bottom-audit-grid {
       display: grid;
@@ -1185,8 +1222,8 @@
           <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
             <div class="flex-between">
               <div>
-                <div class="fw-extra" style="font-size: 16px;">4-Pillar Score Breakdown</div>
-                <div class="text-xs text-muted">Practical 30 / 25 / 25 / 20 weighted scoring (Total 0–100)</div>
+                <div class="fw-extra" style="font-size: 16px;">5-Pillar Score Breakdown</div>
+                <div class="text-xs text-muted">Practical 25 / 20 / 20 / 15 / 20 weighted scoring incl. NFTs &amp; Eco Badges (Total 0–100)</div>
               </div>
               <span id="resScoreBadge" class="pill pill-muted">0 / 100</span>
             </div>
@@ -1337,6 +1374,58 @@
         <!-- 5. PROTOCOL ACTIVITY DETECTION (4 Separate White Cards) -->
         <div class="section-divider">PROTOCOL ACTIVITY DETECTION</div>
         <div id="protocolCardsGrid" class="protocol-grid-4"></div>
+
+        <!-- 5B. MINTED NFTS & ECO BADGES (Dedicated Section) -->
+        <div class="section-divider">MINTED NFTS &amp; ECO BADGES</div>
+        <div class="card section-stack" style="gap: 16px;">
+          <div class="nft-kpi-4">
+            <div class="act-sub-box">
+              <div class="act-head"><span>Total Minted NFTs</span></div>
+              <div id="nftTotalMinted" class="act-val" style="color: var(--violet);">0</div>
+              <div class="act-sub">Legit mints (spam filtered)</div>
+            </div>
+            <div class="act-sub-box">
+              <div class="act-head"><span>Unique Collections</span></div>
+              <div id="nftUniqueCols" class="act-val">0</div>
+              <div class="act-sub">Distinct NFT contracts</div>
+            </div>
+            <div class="act-sub-box">
+              <div class="act-head"><span>Eco Badges</span></div>
+              <div id="nftCoreBadges" class="act-val" style="color: var(--accent);">0</div>
+              <div class="act-sub">Campaign &amp; partner badges</div>
+            </div>
+            <div class="act-sub-box">
+              <div class="act-head"><span>Monthly Season Badges</span></div>
+              <div id="nftMonthStreak" class="act-val" style="color: var(--green-text);">0 / 12</div>
+              <div class="act-sub">Soneium Score Season only</div>
+            </div>
+          </div>
+
+          <div class="flex-between">
+            <div class="nft-tab-bar" id="nftFilterTabs">
+              <button type="button" class="nft-tab-btn active" data-nft-tab="all">All Minted (<span id="nftTabCntAll">0</span>)</button>
+              <button type="button" class="nft-tab-btn" data-nft-tab="monthly">Monthly Badges (<span id="nftTabCntMonthly">0</span>)</button>
+              <button type="button" class="nft-tab-btn" data-nft-tab="badge">Eco Badges (<span id="nftTabCntBadge">0</span>)</button>
+              <button type="button" class="nft-tab-btn" data-nft-tab="eco">Eco NFTs (<span id="nftTabCntEco">0</span>)</button>
+            </div>
+            <span id="nftSectionHint" class="mono text-xs text-muted">Strict Soneium Score Season monthly badge filter active</span>
+          </div>
+
+          <div class="nft-table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Collection / Badge</th>
+                  <th>Category</th>
+                  <th>Standard</th>
+                  <th style="text-align:right;">Minted</th>
+                  <th style="text-align:right;">Latest Mint</th>
+                </tr>
+              </thead>
+              <tbody id="nftCollectionsBody"></tbody>
+            </table>
+          </div>
+        </div>
 
         <!-- 6. BOTTOM ROW: INITIAL FUNDING SOURCE (5fr) & SELF-AUDIT FLAGS (7fr) -->
         <div class="bottom-audit-grid">
@@ -2029,6 +2118,7 @@
           monthly: JSON.parse(JSON.stringify(FALLBACK_MONTHLY_PRICES))
         },
         scanMode: 'auto',
+        nftTab: 'all',
         scans: {},
         meta: {},
         compareList: [],
@@ -2198,6 +2288,14 @@
         $('btnAbortScan').addEventListener('click', () => {
           if (state.abortCtrl) state.abortCtrl.abort();
           showToast('Stopping scan — showing loaded data...');
+        });
+
+        document.querySelectorAll('[data-nft-tab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.nftTab = btn.getAttribute('data-nft-tab');
+            document.querySelectorAll('[data-nft-tab]').forEach(b => b.classList.toggle('active', b.getAttribute('data-nft-tab') === state.nftTab));
+            if (state.activeSession?.metrics) renderNftSection(state.activeSession.metrics);
+          });
         });
 
         document.querySelectorAll('[data-scan-mode]').forEach(btn => {
@@ -2561,7 +2659,92 @@
           } catch (e) { break; }
         }
 
-        return { balanceNative, txns, tokenTransfers, knownTotalTx };
+        // ERC-721 & ERC-1155 Held Collections (/tokens) — catches ALL held badges/NFTs even if old
+        const heldNftTokens = [];
+        if (opts.stopBlock === 0 && !opts.fromTs) {
+          let heldNext = null;
+          for (let hp = 1; hp <= 15; hp++) {
+            if (signal?.aborted) break;
+            let hUrl = `${chain.api}/addresses/${address}/tokens?type=ERC-721,ERC-1155`;
+            if (heldNext) hUrl += `&${new URLSearchParams(heldNext).toString()}`;
+            try {
+              const hRes = await fetchWithRetry(hUrl, signal, 2);
+              if (!hRes.ok) break;
+              const hData = await hRes.json();
+              const hItems = hData.items || [];
+              for (const it of hItems) {
+                const tok = it.token || {};
+                const contract = (tok.address || tok.address_hash || '').toLowerCase();
+                if (!contract) continue;
+                const qty = Math.max(1, Number(it.value || 1));
+                heldNftTokens.push({
+                  contract,
+                  name: (tok.name || '').trim(),
+                  symbol: (tok.symbol || '').trim(),
+                  standard: (tok.type || 'ERC-721').toUpperCase(),
+                  qty
+                });
+              }
+              showProgress(
+                `Scanning ${chain.name} Held NFTs & Badges (${heldNftTokens.length.toLocaleString()} collections)`,
+                `Holdings Page ${hp} • ${maskAddr(address)}`,
+                93
+              );
+              if (!hData.next_page_params || hItems.length === 0) break;
+              heldNext = hData.next_page_params;
+              await new Promise(r => setTimeout(r, 85));
+            } catch (e) { break; }
+          }
+        }
+
+        // ERC-721 & ERC-1155 NFT Transfers: full history (up to 60 pages / 3,000 transfers; unlimited in Full Until End)
+        const nftTransfers = [];
+        let nftNext = null;
+        const maxNftPages = opts.stopBlock > 0 ? 3 : (opts.maxTxLimit === 0 ? 200 : 60);
+        for (let p = 1; p <= maxNftPages; p++) {
+          if (signal?.aborted) break;
+          let nUrl = `${chain.api}/addresses/${address}/token-transfers?type=ERC-721,ERC-1155`;
+          if (nftNext) nUrl += `&${new URLSearchParams(nftNext).toString()}`;
+          try {
+            const nRes = await fetchWithRetry(nUrl, signal, 2);
+            if (!nRes.ok) break;
+            const nData = await nRes.json();
+            const nItems = nData.items || [];
+            let stopNft = false;
+            for (const tr of nItems) {
+              const blk = Number(tr.block_number || 0);
+              if (opts.stopBlock > 0 && blk > 0 && blk <= opts.stopBlock) { stopNft = true; break; }
+              const ts = tr.timestamp ? new Date(tr.timestamp).getTime() : Date.now();
+              if (opts.fromTs && ts < opts.fromTs) { stopNft = true; break; }
+              if (opts.toTs && ts > opts.toTs) continue;
+              const toAddr = (tr.to?.hash || '').toLowerCase();
+              const fromAddr = (tr.from?.hash || '').toLowerCase();
+              if (toAddr !== address) continue;
+              const contract = (tr.token?.address || tr.token?.address_hash || '').toLowerCase();
+              if (!contract) continue;
+              nftTransfers.push({
+                contract,
+                name: (tr.token?.name || '').trim(),
+                symbol: (tr.token?.symbol || '').trim(),
+                standard: (tr.token?.type || tr.type || 'ERC-721').toUpperCase(),
+                tokenId: String(tr.total?.token_id || tr.token_id || '0'),
+                qty: Math.max(1, Number(tr.total?.value || 1)),
+                isMint: fromAddr === '0x0000000000000000000000000000000000000000',
+                ts
+              });
+            }
+            showProgress(
+              `Scanning ${chain.name} NFT & Badge History (${nftTransfers.length.toLocaleString()} transfers)`,
+              `NFT Page ${p}${maxNftPages < 200 ? '/' + maxNftPages : ''} • ${maskAddr(address)}`,
+              Math.min(99, 93 + Math.round((p / Math.min(maxNftPages, 60)) * 6))
+            );
+            if (stopNft || !nData.next_page_params || nItems.length === 0) break;
+            nftNext = nData.next_page_params;
+            await new Promise(r => setTimeout(r, 85));
+          } catch (e) { break; }
+        }
+
+        return { balanceNative, txns, tokenTransfers, nftTransfers, heldNftTokens, knownTotalTx };
       }
 
       async function fetchEtherscanV2(chain, address, apiKey, opts, signal) {
@@ -2629,7 +2812,34 @@
           }
         } catch (e) {}
 
-        return { balanceNative, txns, tokenTransfers, knownTotalTx: null };
+        const nftTransfers = [];
+        try {
+          const nftUrl = `https://api.etherscan.io/v2/api?chainid=${chain.etherscanChainId || chain.chainId}&module=account&action=tokennfttx&address=${address}&startblock=${startBlk}&endblock=99999999&page=1&offset=500&sort=desc&apikey=${apiKey}`;
+          const nRes = await fetchWithRetry(nftUrl, signal, 1);
+          const nJson = await nRes.json();
+          if (nJson.status === '1') {
+            for (const tr of (nJson.result || [])) {
+              const ts = Number(tr.timeStamp) * 1000;
+              if (opts.fromTs && ts < opts.fromTs) break;
+              if (opts.toTs && ts > opts.toTs) continue;
+              if ((tr.to || '').toLowerCase() !== address) continue;
+              const contract = (tr.contractAddress || '').toLowerCase();
+              if (!contract) continue;
+              nftTransfers.push({
+                contract,
+                name: (tr.tokenName || '').trim(),
+                symbol: (tr.tokenSymbol || '').trim(),
+                standard: 'ERC-721',
+                tokenId: String(tr.tokenID || '0'),
+                qty: 1,
+                isMint: (tr.from || '').toLowerCase() === '0x0000000000000000000000000000000000000000',
+                ts
+              });
+            }
+          }
+        } catch (e) {}
+
+        return { balanceNative, txns, tokenTransfers, nftTransfers, knownTotalTx: null };
       }
 
       // =======================================================================
@@ -2659,6 +2869,20 @@
         return 'Other';
       }
 
+      const NFT_SPAM_RE = /(https?:|www\.|\.xyz|\.com|\.io|\.net|\.org|\.app|voucher|claim\s+reward|airdrop\s+claim|visit\s+|free\s+mint|t\.me|discord\.gg)/i;
+      // Strict match ONLY for official Soneium Score Season X Badge (excludes Galxe, Scout & Swap, Resonance, etc.)
+      const NFT_MONTHLY_RE = /^soneium\s+score\s+season\s+\d+\s+badge$/i;
+      const NFT_BADGE_RE = /(badge|season|month|epoch|soneium\s*score|disc|pioneer|ambassador|og\b|pass\b|quest|superchain|onchain\s*summer|genesis|founder|milestone|streak|sbt|soulbound|legacy|resonance)/i;
+
+      function classifyNftItem(name, symbol, isMint, isHeld = false) {
+        const cleanName = (name || '').trim();
+        const text = `${cleanName} ${symbol || ''}`.trim();
+        if (NFT_SPAM_RE.test(text)) return 'spam';
+        if (NFT_MONTHLY_RE.test(cleanName)) return 'monthly_badge';
+        if (NFT_BADGE_RE.test(text)) return 'badge';
+        return (isMint || isHeld) ? 'eco' : 'ignore';
+      }
+
       function detectStrictProtocols(method) {
         const m = (method || '').toLowerCase();
         return {
@@ -2686,6 +2910,8 @@
           protocols: { swaps: 0, staking: 0, lending: 0, bridging: 0 },
           categories: createEmptyCategories(),
           nftMethods: {},
+          nftCollections: {},
+          badgeMonthsArr: [],
           monthlyMap: {},
           dailyActivity: {},
           recentTxLog: [],
@@ -2698,6 +2924,8 @@
         if (fresh.knownTotalTx !== null && fresh.knownTotalTx !== undefined) base.knownTotalTx = fresh.knownTotalTx;
         if (!base.categories) base.categories = createEmptyCategories();
         if (!base.nftMethods) base.nftMethods = {};
+        if (!base.nftCollections) base.nftCollections = {};
+        if (!Array.isArray(base.badgeMonthsArr)) base.badgeMonthsArr = [];
         if (!base.monthlyMap) base.monthlyMap = {};
         if (!Array.isArray(base.recentTxLog)) base.recentTxLog = [];
         if (!Array.isArray(base.tokenTransferLog)) base.tokenTransferLog = [];
@@ -2803,6 +3031,58 @@
           }
         }
 
+        const badgeMonthsSet = new Set(base.badgeMonthsArr || []);
+        const kindRank = { eco: 1, badge: 2, monthly_badge: 3 };
+
+        for (const nf of (fresh.nftTransfers || [])) {
+          const kind = classifyNftItem(nf.name, nf.symbol, nf.isMint, false);
+          if (kind === 'spam' || kind === 'ignore') continue;
+          const key = nf.contract;
+          if (!base.nftCollections[key]) {
+            base.nftCollections[key] = {
+              contract: key,
+              name: nf.name || nf.symbol || maskAddr(key),
+              symbol: nf.symbol || '',
+              standard: nf.standard || 'ERC-721',
+              kind,
+              count: 0,
+              latestTs: 0,
+              chainName: chain.name
+            };
+          }
+          const col = base.nftCollections[key];
+          if ((kindRank[kind] || 0) > (kindRank[col.kind] || 0)) col.kind = kind;
+          col.count += Math.min(50, nf.qty || 1);
+          if (nf.ts > col.latestTs) col.latestTs = nf.ts;
+          if (col.kind === 'monthly_badge' && nf.ts) {
+            badgeMonthsSet.add(new Date(nf.ts).toISOString().slice(0, 7));
+          }
+        }
+
+        // Merge currently held NFT collections so older badges beyond transfer pagination are NEVER missed
+        for (const hf of (fresh.heldNftTokens || [])) {
+          const kind = classifyNftItem(hf.name, hf.symbol, false, true);
+          if (kind === 'spam' || kind === 'ignore') continue;
+          const key = hf.contract;
+          if (!base.nftCollections[key]) {
+            base.nftCollections[key] = {
+              contract: key,
+              name: hf.name || hf.symbol || maskAddr(key),
+              symbol: hf.symbol || '',
+              standard: hf.standard || 'ERC-721',
+              kind,
+              count: Math.min(50, hf.qty || 1),
+              latestTs: 0,
+              chainName: chain.name
+            };
+          } else {
+            const col = base.nftCollections[key];
+            if ((kindRank[kind] || 0) > (kindRank[col.kind] || 0)) col.kind = kind;
+            if (hf.qty > col.count) col.count = Math.min(50, hf.qty);
+          }
+        }
+        base.badgeMonthsArr = Array.from(badgeMonthsSet);
+
         base.balanceNative = fresh.balanceNative;
         base.balanceUsd = fresh.balanceNative * livePrice;
         base.activeDaysArr = Array.from(daysSet);
@@ -2830,7 +3110,7 @@
           balanceNative: 0, balanceUsd: 0, gasSuccessUsd: 0, gasFailedUsd: 0,
           protocols: { swaps: 0, staking: 0, lending: 0, bridging: 0 },
           categories: createEmptyCategories(),
-          nftMethods: {}, monthlyMap: {}, dailyActivity: {},
+          nftMethods: {}, nftCollections: {}, badgeMonthsArr: [], monthlyMap: {}, dailyActivity: {},
           firstIncomingTx: null, firstTxTs: 0, lastTxTs: 0, lastSyncedAt: Date.now()
         };
 
@@ -2927,37 +3207,54 @@
         const successRate = rec.txCount > 0 ? (rec.successTx / rec.txCount) * 100 : 100;
         const maxSingleDayTx = Math.max(0, ...Object.values(rec.dailyActivity || {}));
 
-        // 1. Consistency & Longevity (max 30)
-        const consistency = Math.min(30, Math.round(
-          Math.min(10, (activeDays / 35) * 10) +
-          Math.min(5, (activeWeeks / 12) * 5) +
-          Math.min(5, (activeMonths / 6) * 5) +
+        // 1. Consistency & Longevity (max 25)
+        const consistency = Math.min(25, Math.round(
+          Math.min(8, (activeDays / 35) * 8) +
+          Math.min(4, (activeWeeks / 12) * 4) +
+          Math.min(4, (activeMonths / 6) * 4) +
           Math.min(5, (ageDays / 120) * 5) +
-          (daysSinceLast <= 14 ? 5 : daysSinceLast <= 30 ? 2 : 0)
+          (daysSinceLast <= 14 ? 4 : daysSinceLast <= 30 ? 2 : 0)
         ));
 
-        // 2. Ecosystem Diversity (max 25)
+        // 2. Ecosystem Diversity (max 20)
         const protoActive = (rec.protocols.swaps > 0 ? 1 : 0) + (rec.protocols.staking > 0 ? 1 : 0) + (rec.protocols.lending > 0 ? 1 : 0) + (rec.protocols.bridging > 0 ? 1 : 0);
-        const diversity = Math.min(25, Math.round(
-          Math.min(12, (uniqueContracts / 25) * 12) +
-          protoActive * 2.5 +
-          Math.min(3, (rec.deployments || 0) * 1.5)
+        const diversity = Math.min(20, Math.round(
+          Math.min(10, (uniqueContracts / 25) * 10) +
+          protoActive * 2 +
+          Math.min(2, (rec.deployments || 0) * 1)
         ));
 
-        // 3. Volume & Balance (max 25)
-        const volumeBal = Math.min(25, Math.round(
-          Math.min(17, (Math.log10(Math.max(0, totalVol) + 1) / 4.25) * 17) +
-          Math.min(8, (Math.log10(Math.max(0, balanceUsd) + 1) / 2.7) * 8)
+        // 3. Volume & Balance (max 20)
+        const volumeBal = Math.min(20, Math.round(
+          Math.min(14, (Math.log10(Math.max(0, totalVol) + 1) / 4.25) * 14) +
+          Math.min(6, (Math.log10(Math.max(0, balanceUsd) + 1) / 2.7) * 6)
         ));
 
-        // 4. Organic Health & Reliability (max 20)
-        const reliability = rec.txCount === 0 ? 0 : Math.min(20, Math.round(
-          Math.min(10, (successRate / 90) * 10) +
-          Math.min(6, (Math.min(rec.txCount, 120) / 120) * 6) +
-          ((rec.txCount >= 10 && (maxSingleDayTx / rec.txCount) > 0.7) ? 0 : 4)
+        // 4. Organic Health & Reliability (max 15)
+        const reliability = rec.txCount === 0 ? 0 : Math.min(15, Math.round(
+          Math.min(7, (successRate / 90) * 7) +
+          Math.min(5, (Math.min(rec.txCount, 120) / 120) * 5) +
+          ((rec.txCount >= 10 && (maxSingleDayTx / rec.txCount) > 0.7) ? 0 : 3)
         ));
 
-        const score = rec.txCount === 0 ? 0 : Math.min(100, consistency + diversity + volumeBal + reliability);
+        // 5. NFTs & Eco Badges (max 20: Strict Monthly Season Badges up to 10 + Eco Badges/Collections up to 7 + Total Depth up to 3)
+        const nftListArr = Object.values(rec.nftCollections || {})
+          .map(c => ({ ...c, kind: classifyNftItem(c.name, c.symbol, true, true) }))
+          .filter(c => c.kind !== 'spam' && c.kind !== 'ignore');
+        const nftTotalMinted = nftListArr.reduce((s, c) => s + (c.count || 0), 0);
+        const nftUniqueCols = nftListArr.length;
+        const nftMonthlyCols = nftListArr.filter(c => c.kind === 'monthly_badge');
+        const nftEcoBadgeCols = nftListArr.filter(c => c.kind === 'badge');
+        const nftMonthlyCount = nftMonthlyCols.length;
+        const nftEcoBadgeCount = nftEcoBadgeCols.length;
+        const nftBadgeMonths = Math.min(12, nftMonthlyCount);
+        const nftBadgesScore = nftUniqueCols === 0 ? 0 : Math.min(20, Math.round(
+          Math.min(10, (nftBadgeMonths / 8) * 8 + Math.min(2, nftEcoBadgeCount * 0.25)) +
+          Math.min(7, (Math.log2(1 + nftUniqueCols) / Math.log2(20)) * 7) +
+          Math.min(3, (Math.log2(1 + nftTotalMinted) / Math.log2(30)) * 3)
+        ));
+
+        const score = rec.txCount === 0 ? 0 : Math.min(100, consistency + diversity + volumeBal + reliability + nftBadgesScore);
         const gm = getGradeMeta(score);
 
         // Time-Based, Open-Ended Top % (No Hard Cap — scales dynamically with chain age)
@@ -3039,7 +3336,8 @@
           avgMonthlySpend,
           suggestedBudget: avgMonthlySpend * 1.1,
           totalMonthsTracked,
-          pillars: { consistency, diversity, volumeBal, reliability },
+          nftStats: { totalMinted: nftTotalMinted, uniqueCols: nftUniqueCols, monthlyCount: nftMonthlyCount, ecoBadgeCols: nftEcoBadgeCount, badgeMonths: nftBadgeMonths, list: nftListArr },
+          pillars: { consistency, diversity, volumeBal, reliability, nftBadges: nftBadgesScore },
           score,
           grade: gm.grade,
           gradeLabel: gm.label,
@@ -3106,6 +3404,11 @@
             if (!agg.nftMethods[k]) agg.nftMethods[k] = { ...v };
             else { agg.nftMethods[k].txns += v.txns; agg.nftMethods[k].totalUsd += v.totalUsd; }
           });
+          Object.entries(rec.nftCollections || {}).forEach(([k, v]) => {
+            const key = `${c.id}_${k}`;
+            agg.nftCollections[key] = { ...v, chainName: v.chainName || c.name };
+          });
+          (rec.badgeMonthsArr || []).forEach(bm => { if (!agg.badgeMonthsArr.includes(bm)) agg.badgeMonthsArr.push(bm); });
 
           if (rec.firstTxTs && (!agg.firstTxTs || rec.firstTxTs < agg.firstTxTs)) agg.firstTxTs = rec.firstTxTs;
           if (rec.firstIncomingTx && (!agg.firstIncomingTx || rec.firstIncomingTx.timestamp < agg.firstIncomingTx.timestamp)) {
@@ -3268,10 +3571,11 @@
         // Column 2: 4-Pillar Score Breakdown (30 / 25 / 25 / 20)
         $('resScoreBadge').textContent = `${m.score} / 100`;
         const pillars = [
-          { name: 'Consistency & Longevity (Days, Weeks, Months, Age, Recency)', val: m.pillars.consistency, max: 30, color: 'var(--green)' },
-          { name: 'Ecosystem Diversity (Contracts, Protocols, Deploys)', val: m.pillars.diversity, max: 25, color: 'var(--blue)' },
-          { name: 'Volume & Balance (Native + ERC-20 + Balance)', val: m.pillars.volumeBal, max: 25, color: 'var(--violet)' },
-          { name: 'Organic Health & Reliability (Success, Txns, Pattern)', val: m.pillars.reliability, max: 20, color: 'var(--amber)' }
+          { name: 'Consistency & Longevity (Days, Weeks, Months, Age, Recency)', val: m.pillars.consistency, max: 25, color: 'var(--green)' },
+          { name: 'Ecosystem Diversity (Contracts, Protocols, Deploys)', val: m.pillars.diversity, max: 20, color: 'var(--blue)' },
+          { name: 'Volume & Balance (Native + ERC-20 + Balance)', val: m.pillars.volumeBal, max: 20, color: 'var(--violet)' },
+          { name: 'Organic Health & Reliability (Success, Txns, Pattern)', val: m.pillars.reliability, max: 15, color: 'var(--amber)' },
+          { name: 'NFTs & Eco Badges (Monthly Streak, Core Badges, Eco Mints)', val: m.pillars.nftBadges || 0, max: 20, color: 'var(--orange)' }
         ];
         $('pillarBarsWrap').innerHTML = pillars.map(p => `
           <div>
@@ -3373,8 +3677,68 @@
 
         $('auditFlags').innerHTML = getRiskFlags(m).map(f => `<span class="pill pill-${f.tone}">${f.text}</span>`).join('');
 
+        // 5B. MINTED NFTS & ECO BADGES
+        renderNftSection(m);
+
         // 7. DEEP DETAILS
         renderDeepDetails(m);
+      }
+
+      function renderNftSection(m) {
+        const ns = m.nftStats || { totalMinted: 0, uniqueCols: 0, monthlyCount: 0, ecoBadgeCols: 0, badgeMonths: 0, list: [] };
+        $('nftTotalMinted').textContent = ns.totalMinted.toLocaleString();
+        $('nftUniqueCols').textContent = ns.uniqueCols.toLocaleString();
+        $('nftCoreBadges').textContent = (ns.ecoBadgeCols || 0).toLocaleString();
+        $('nftMonthStreak').textContent = `${ns.monthlyCount || 0} / 12`;
+
+        const rankKind = (k) => k === 'monthly_badge' ? 3 : k === 'badge' ? 2 : 1;
+        const seasonNum = (name) => { const mm = (name || '').match(/season\s+(\d+)/i); return mm ? Number(mm[1]) : 0; };
+        const allList = [...(ns.list || [])].sort((a, b) => rankKind(b.kind) - rankKind(a.kind) || (seasonNum(b.name) - seasonNum(a.name)) || (b.latestTs - a.latestTs));
+        const monthlyList = allList.filter(x => x.kind === 'monthly_badge');
+        const ecoBadgeList = allList.filter(x => x.kind === 'badge');
+        const ecoList = allList.filter(x => x.kind === 'eco');
+
+        $('nftTabCntAll').textContent = allList.length;
+        $('nftTabCntMonthly').textContent = monthlyList.length;
+        $('nftTabCntBadge').textContent = ecoBadgeList.length;
+        $('nftTabCntEco').textContent = ecoList.length;
+
+        const activeList = state.nftTab === 'monthly' ? monthlyList
+          : state.nftTab === 'badge' ? ecoBadgeList
+          : state.nftTab === 'eco' ? ecoList : allList;
+        const tbody = $('nftCollectionsBody');
+
+        if (activeList.length === 0) {
+          const msg = allList.length === 0
+            ? 'No minted NFTs/Badges cached yet — click Full Rescan to fetch ERC-721 & ERC-1155 history.'
+            : 'No NFTs in this filter category.';
+          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--muted);">${msg}</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = activeList.map(c => {
+          const pillCls = c.kind === 'monthly_badge' ? 'pill-green' : c.kind === 'badge' ? 'pill-blue' : 'pill-violet';
+          const pillTxt = c.kind === 'monthly_badge' ? 'Monthly Season Badge' : c.kind === 'badge' ? 'Eco Badge' : 'Eco NFT';
+          return `
+          <tr>
+            <td>
+              <div class="fw-bold">${c.name || maskAddr(c.contract)}</div>
+              <div class="mono text-xs text-muted" style="display:flex;align-items:center;gap:6px;">
+                <span>${maskAddr(c.contract)}${c.chainName && m.chainKey === 'all' ? ' · ' + c.chainName : ''}</span>
+                <button type="button" class="preset-chip" style="padding:1px 6px;font-size:10px;" data-copy-nft="${c.contract}">Copy</button>
+              </div>
+            </td>
+            <td><span class="pill ${pillCls}">${pillTxt}</span></td>
+            <td class="mono text-xs">${c.standard || 'ERC-721'}</td>
+            <td class="mono fw-bold" style="text-align:right;">${c.count}</td>
+            <td class="mono text-xs text-muted" style="text-align:right;">${c.latestTs ? fmtDateShort(c.latestTs) : 'Held'}</td>
+          </tr>
+        `;
+        }).join('');
+
+        tbody.querySelectorAll('[data-copy-nft]').forEach(btn => {
+          btn.addEventListener('click', () => copyText(btn.getAttribute('data-copy-nft')));
+        });
       }
 
       function getRiskFlags(m) {
@@ -3713,10 +4077,11 @@
 
                 <div class="mt-3" style="display: flex; flex-direction: column; gap: 7px;">
                   ${[
-                    ['Consistency', m.pillars.consistency, 30, 'var(--green)'],
-                    ['Diversity', m.pillars.diversity, 25, 'var(--blue)'],
-                    ['Volume & Bal', m.pillars.volumeBal, 25, 'var(--violet)'],
-                    ['Health', m.pillars.reliability, 20, 'var(--amber)']
+                    ['Consistency', m.pillars.consistency, 25, 'var(--green)'],
+                    ['Diversity', m.pillars.diversity, 20, 'var(--blue)'],
+                    ['Volume & Bal', m.pillars.volumeBal, 20, 'var(--violet)'],
+                    ['Health', m.pillars.reliability, 15, 'var(--amber)'],
+                    ['NFTs & Badges', m.pillars.nftBadges || 0, 20, 'var(--orange)']
                   ].map(([lbl, val, max, col]) => `
                     <div>
                       <div class="flex-between mono" style="font-size: 11px;">
